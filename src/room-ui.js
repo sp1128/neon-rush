@@ -16,17 +16,26 @@ function badge(seat,self,owner){
    </div>`
 }
 export function waiting(link){
-   const {config,people,id}=link
-   const show=!!(id&&config&&people?.some(x=>x.id===id))
-   const title=heading('好友对战','LOCAL RACE')
+   const {config,people,id,legacy,code}=link
+   const show=!!(id!=null&&config&&people?.some(x=>x.id===id))
+   const title=heading('好友对战',legacy?'LOCAL RACE':'ONLINE RACE')
+   const connecting=legacy?'正在连接同网房间…':'正在连接联机房间…'
+   const invite=!legacy&&id!=null&&code&&!link.error
+      ?`<div class="occupants room-invite"><b>房间码 ${code}</b>${action('shareRoom','复制邀请链接','secondary')}</div>`
+      :''
    if(!show||link.error){
-      return title+`<div class="scroller waiting"><div class="link-status">${icon('group')}<span>${link.error||'正在连接同网房间…'}</span></div></div>
+      return title+`<div class="scroller waiting"><div class="link-status">${icon('group')}<span>${link.error||connecting}</span></div>
+      ${invite}</div>
       <div class="dialog-foot">${action('close','返回车库','secondary')}${link.error?primary('join','再次连接'):''}</div>`
    }
    const me=people.find(o=>o.id===id),owner=people[0].id===id
    const ready=people.length>1&&people.every((o,i)=>o.here&&(i===0||o.ready))
    const track=tracks[config.track],series=config.series
    const kind=config.precision?' · 窄门挑战':''
+   const note=people.length===1
+      ?(legacy?'让好友扫电脑上的同一个二维码，选好赛车后点「好友对战」。':'把邀请链接发给好友，好友打开后点「好友对战」即可加入（打开链接会自动进房）。')
+      :series?'每图一圈。穿过光门继续比赛，按全程用时排名。'
+      :legacy?'房主选择赛道和圈数，其他车手点击准备。比赛期间请保持启动窗口开启。':'房主选择赛道和圈数，其他车手点击准备。'
    const header=series?`<div class="plan-label"><b>${series.length} 图串联${kind}</b><small>${totalKm(series)} KM  /  ${totalBends(series)} 弯</small></div>
       ${seriesPreview(series)}
       ${owner?`<div class="room-edit">${action('roomSeries',icon('map')+'编辑串联路线','secondary')}</div>`:''}`:
@@ -37,8 +46,9 @@ export function waiting(link){
    return title+`<div class="scroller waiting">
      ${header}
      <div class="occupants"><b>${icon('group')} 已加入 ${people.length} / 6</b><span>${people.length===1?'等待好友加入':ready?'全员就绪':'等待车手准备'}</span></div>
+     ${invite}
      <div class="grid-list">${people.map((o,i)=>`<div class="team">${badge(o,id,i===0)}<span class="ready${(o.here&&(i===0||o.ready))?' yes':''}">${!o.here?'结算中':i===0||o.ready?'已就绪':'未准备'}</span></div>`).join('')}</div>
-     <p class="mode-note">${people.length===1?'让好友扫电脑上的同一个二维码，选好赛车后点「好友对战」。':series?'每图一圈。穿过光门继续比赛，按全程用时排名。':'房主选图，其他车手点击准备。比赛期间请保持启动窗口开启。'}</p>
+     <p class="mode-note">${note}</p>
    </div>
    <div class="dialog-foot">${action('close','离开房间','secondary')}${owner?primary('begin','开始比赛 '+icon('flag'),ready):primary('ready',me.ready?'取消准备':'准备 '+icon('check'))}</div>`
 }
@@ -61,7 +71,7 @@ export function scoreboard(link){
    const place=ordered.findIndex(o=>o.id===id)+1
    const local=ordered[place-1]
    const tag=final?(local.out?'未完赛':place===1?'夺得冠军':'第 '+place+' 名'):'等待完赛'
-   return heading(tag,'LOCAL RACE',false)+`<div class="scroller waiting">
+   return heading(tag,link.legacy?'LOCAL RACE':'ONLINE RACE',false)+`<div class="scroller waiting">
     <div class="occupants"><b>${icon('flag')} ${series?series.length+' 图串联 · '+totalKm(series)+' KM':tracks[match.track].name+' · '+match.laps+' 圈'}${match.precision?' · 窄门':''}</b><span>完赛 ${ordered.filter(o=>o.time>0).length} / ${ordered.length}</span></div>
     ${ordered.map((o,i)=>`<div class="team result-item"><strong class="rank">${o.time?pad(i+1):'–'}</strong>${badge(o,id,false)}<strong class="race-total">${o.out?'未完赛':o.time?timeText(o.time,3):'比赛中'}</strong></div>`).join('')}
     ${breakdown}<p class="mode-note">${final?'本场按完赛用时排名。返回房间可和好友再赛一场。':'已记录你的成绩。第一位车手冲线 60 秒后结束比赛。'}</p></div>

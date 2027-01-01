@@ -7,7 +7,8 @@
     "build": "node build.mjs",
     "station": "node pack.mjs build/手机扫码",
     "test": "node test/check.mjs && node test/technique.mjs && node test/rail.mjs && node test/curvecontact.mjs && node test/sprays.mjs && node test/quick.mjs && node test/chain.mjs",
-    "test:drift": "node test/technique.mjs"
+    "test:drift": "node test/technique.mjs",
+    "online": "node server/online.js"
   },
   "dependencies": {
     "@fontsource/barlow": "6.0.2",

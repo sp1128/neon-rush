@@ -5,11 +5,21 @@ import {makeTrial,encodeInput,move,poseKeys,Hz} from './grid.js'
 import {mod,lerp,clamp,damp} from './util.js'
 
 const messages={busy:'房间里正在比赛，请等本场结束后再加入。',full:'房间已有 6 位车手，暂时没有空位。',invalid:'车辆设置不可用，返回车库再试一次。'}
-const unavailable='连接已断开。请检查电脑上的启动窗口和 Wi-Fi。'
+const unavailable='连接已断开，请检查网络后重试。'
 const now=()=>performance.now()
+const roomAlphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+function readRoomCode(){
+   const code=(new URLSearchParams(location.search).get('room')||'').toUpperCase()
+   return /^[A-Z0-9]{6,10}$/.test(code)?code:''
+}
+function makeRoomCode(){
+   const bytes=crypto.getRandomValues(new Uint8Array(8))
+   return Array.from(bytes,n=>roomAlphabet[n%roomAlphabet.length]).join('')
+}
 export class RoomLink{
- constructor(g,path){
-   this.g=g;this.path=path;this.match=null
+ constructor(g,legacyPath=null){
+   this.g=g;this.path=legacyPath;this.match=null
+   this.legacy=legacyPath!==null;this.code='';this.shareUrl=''
    this.people=[];this.error=''
    window.addEventListener('pagehide',()=>this.disconnect())
    window.addEventListener('pageshow',e=>{
@@ -35,6 +45,31 @@ export class RoomLink{
     this.g.toLobby()
     if(message)this.g.toast(message)
  }
+ autoJoin(){
+    if(this.legacy||!readRoomCode())return false
+    this.join()
+    return true
+ }
+ async shareRoom(){
+    const {code,shareUrl}=this
+    if(this.legacy||!code||!shareUrl||this.id==null||this.sock?.readyState!==1)return
+    if(typeof navigator.share==='function'){
+       try{
+          await navigator.share({
+             title:'极夜竞速 · 好友对战',
+             text:'来和我一起赛车，房间码 '+code,
+             url:shareUrl
+          })
+          return
+       }catch{}
+    }
+    try{
+       await navigator.clipboard.writeText(shareUrl)
+       this.g.toast('邀请链接已复制，发给好友即可')
+    }catch{
+       this.g.toast(shareUrl)
+    }
+ }
  join(){
    this.disconnect()
    this.people=[];this.config=null;this.id=null;this.error=''
@@ -50,7 +85,19 @@ export class RoomLink{
    }
    let s
    try{
-      s=this.sock=new WebSocket('ws://'+location.host+this.path)
+      let socketUrl
+      if(this.legacy){
+         socketUrl='ws://'+location.host+this.path
+      }else{
+         const code=readRoomCode()||makeRoomCode()
+         this.code=code
+         this.shareUrl=location.origin+location.pathname+'?room='+code
+         const url=new URL(location.href)
+         url.searchParams.set('room',code)
+         history.replaceState(history.state,'',url.href)
+         socketUrl=(location.protocol==='https:'?'wss://':'ws://')+location.host+location.pathname.replace(/index\.html$/,'')+'room?code='+code
+      }
+      s=this.sock=new WebSocket(socketUrl)
    }catch{return problem('')}
    this.connectTimer=setTimeout(()=>problem(''),8500)
    s.onopen=()=>{
@@ -72,6 +119,7 @@ export class RoomLink{
        if(rtt<this.bestRtt){this.offset=b-(t+a)*.5;this.bestRtt=rtt}
     }else if(kind==='id'){
        clearTimeout(this.connectTimer);this.id=a
+       if(!this.legacy&&g.modal==='room')g.openPanel('room',true)
     }else if(kind==='room'){
        this.config=a;this.people=b
        if(g.modal==='room')g.openPanel('room',true)
@@ -128,6 +176,7 @@ export class RoomLink{
        this.leave();return true
     }
     if(g.modal==='room'){
+       if(name==='shareRoom'){this.shareRoom();return true}
        const me=this.people.find(o=>o.id===this.id)
        if(!me)return true
        if(name==='editRoom'||name==='roomSeries'){

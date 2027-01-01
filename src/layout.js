@@ -47,7 +47,7 @@ export function install(){
    <button type="button" class="start" data-do="start"><span>开始比赛</span>${arrows}</button>
  </div>
  `
- if(document.querySelector('meta[name="local-racing"]')){
+ if(location.protocol==='http:'||location.protocol==='https:'){
     const dock=$('home').querySelector('.dock')
     dock.classList.add('local-play')
     dock.querySelector('.shortcuts').outerHTML=action('join',icon('group')+'好友对战','join-room')

@@ -85,6 +85,7 @@ class Game{
    bindTurnedMenu()
    const entry=document.querySelector('meta[name="local-racing"]')?.content
    if(entry&&/^\/[0-9a-f]{12}\/race$/.test(entry)&&location.protocol==='http:')this.link=new RoomLink(this,entry)
+   else if(location.protocol==='http:'||location.protocol==='https:')this.link=new RoomLink(this)
    const fonts=Promise.resolve().then(()=>document.fonts?.load&&Promise.all([document.fonts.load('900 49px Dash'),document.fonts.load('800 47px Tech'),document.fonts.load('900 44px Han','极夜竞速'),document.fonts.load('600 16px Han','转向')])).catch(()=>{})
    const low=(navigator.deviceMemory||8)<4||(navigator.hardwareConcurrency||8)<5
    this.level=low?(this.controls.touch?6:4):2
@@ -117,6 +118,7 @@ class Game{
    this.garage.velocity=0
    this.bind()
    this.toLobby()
+   setTimeout(()=>this.link?.autoJoin(),0)
    if(prefs.sound)prepareSound()
    if(location.hash==='#sound'||location.hash==='#music'){
       this.redraw()
