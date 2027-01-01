@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {Geo,uniform} from './geo.js'
 import {TAU,PI,lerp,clamp,rand,mix3,mul,color} from './util.js'
-import {Lights,carLights} from './effects.js'
+import {Lights,Plumes,carLights,jetPlumes} from './effects.js'
 import {Vehicle} from './car.js'
 import {makeSky} from './sky.js'
 const vert=`
@@ -102,7 +102,8 @@ export class Garage {
     this.floor.position.z=46.07
     this.scene.add(this.floor)
     this.points=new Lights(187)
-    this.scene.add(this.points)
+    this.plumes=new Plumes(4)
+    this.scene.add(this.points,this.plumes)
     const R=rand(911)
     this.flock=Array.from({length:78},()=>[R(),R(),R(),R()])
     this.angle=0;this.offset=0;this.zoom=1
@@ -123,8 +124,53 @@ export class Garage {
     this.w=w;this.h=h
     this.place()
   }
+  // Fit the neutral full-car shot to a moving envelope, without measuring
+  // every vertex on mobile. Portrait and landscape reserve room for controls.
+  fullFrame(f,yaw,aspect,distance){
+     const co=Math.cos(yaw),si=Math.sin(yaw),cp=Math.cos(f.elevation),sp=Math.sin(f.elevation)
+     let left=0,right=0,top=0,bottom=0
+     const point=(x,y,z)=>{
+        const X=x-f.x,Y=y-f.y,Z=z-f.z
+        const xx=co*X+si*Z,zz=co*Z-si*X
+        const k=distance/(distance-sp*Y-cp*zz)
+        const q=xx*k,v=(cp*Y-sp*zz)*k
+        left=Math.min(q,left);right=Math.max(q,right);bottom=Math.min(v,bottom);top=Math.max(v,top)
+     }
+     const type=this.car.type,lift=this.car.wing
+     const high=[1.61,1.36,1.65,1.66,1.65,1.62][type]+lift*[.305,.279,.353,.272,.409,.319][type]
+     for(let s of [-1,1]){
+        for(let z of [-1.49,1.43]){
+           point(1.132*s,.015,z);point(1.18*s,.96,z)
+        }
+        point(s*1.196,.12,-2.507);point(.924*s,.608,-2.362)
+        point(.738*s,1.421,.016)
+        point(s*1.145,.083,2.395);point(s*1.11,1.068,2.334)
+        point(s*(1.234+lift*.105),high,[2.09,2.211,2.335,2.374,1.954,2.221][type])
+        if(this.car.heat>.001)point(s*.862,.357,2.413+this.car.heat*.977)
+     }
+     const tall=aspect<1.07
+     const span=Math.max((right-left)/(tall?.902:.872)/aspect,(top-bottom)/(tall?.545:.631),2.692)
+     return [span,(left+right)*.5,(top+bottom)*.5]
+  }
   place(){
     const cam=this.cam,a=this.w/this.h
+    if(this.shot){
+       const f=this.shot,yaw=2.417+this.angle
+       const x=f.x*Math.cos(yaw)+f.z*Math.sin(yaw)
+       const z=f.z*Math.cos(yaw)-f.x*Math.sin(yaw)
+       const distance=7.34
+       const frame=f.part===0?this.fullFrame(f,yaw,a,distance):null
+       const span=(frame?frame[0]:Math.max(f.width/a,f.height*(a>2.38?1.084:1)))/f.scale
+       cam.clearViewOffset()
+       cam.aspect=a
+       cam.fov=360/PI*Math.atan(span/(2*distance))
+       cam.position.set(x,f.y+distance*Math.sin(f.elevation),z+distance*Math.cos(f.elevation))
+       cam.rotation.set(-f.elevation,0,0)
+       const dx=frame?frame[1]/(span*a):0,dy=(a<1.07?.041:.043)-(frame?frame[2]/span:0)
+       cam.setViewOffset(this.w,this.h,this.w*dx,this.h*dy,this.w,this.h)
+       cam.updateProjectionMatrix()
+       return
+    }
     const tall=a<1.07
     const fill=tall?Math.min(.861,.698/a):Math.min(.601,1.205/a)
     const span=4.86/fill/a
@@ -148,12 +194,18 @@ export class Garage {
   }
   draw(t,dt,mirror=true){
     this.u.clock.value=t
-    this.place()
     const yaw=2.417+this.angle+this.offset
     this.car.rotation.y=yaw
-    this.car.animate(0,0,-.314)
+    const brake=this.previewBrake||0
+    this.car.animate(0,t?dt:0,this.shot?.part===2?.102:-.196,0,brake,0,1,this.previewPower||0)
+    // Preserve the turbine vanes in the close-up, even at full boost.
+    const detail=this.shot?.part===5
+    if(detail)this.car.material.uniforms.actuation.value.z*=.49
+    this.place()
     this.floor.material.uniforms.yaw.value=yaw
-    carLights(this.points,this.car,this.cam,t,.984)
+    carLights(this.points,this.car,this.cam,t,detail?.61:.967,brake)
+    jetPlumes(this.plumes,this.points,this.car,t,detail?.57:.96,true)
+    this.plumes.done()
     let glow=this.points
     for(let [x,y,z,k] of this.flock){
        const pos=new T.Vector3(lerp(-6,6,x),.18+4*((y+t*(.018+k*.038))%1),lerp(2,-6,z))

@@ -143,7 +143,7 @@ export class RaceView{
     orient(v,f)
     const wheelLead=p.turn*.052*(1-p.smoke)*clamp(p.v/23)
     v.rotateY(-p.angle-p.slip-wheelLead)
-    v.animate(p.v,dt,p.turn,p.slip,p.brake,p.pitch,shade)
+    v.animate(p.v,dt,p.turn,p.slip,p.brake,p.pitch,shade,p.boost)
     if(!p.id){
       this.u.player.value.fromArray(x)
       this.u.driveDir.value.fromArray(norm(add(f.f,f.right,p.angle+p.slip*.34)))

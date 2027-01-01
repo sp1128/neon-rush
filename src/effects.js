@@ -1,3 +1,4 @@
+import {machines,axleZ,exhaustZ} from './lineup.js'
 import * as T from 'three'
 import {PI,TAU,mod,clamp,smooth,lerp,rand,color} from './util.js'
 import {uniform} from './geo.js'
@@ -109,33 +110,117 @@ class Ribbon extends Quads {
  }
 }
 export const local=(car,x,y,z)=>new T.Vector3(x,y,z).applyQuaternion(car.quaternion).add(car.position)
+const fitted=(car,x,y,z)=>new T.Vector3(x,y,z).applyQuaternion(car.body.quaternion).applyQuaternion(car.quaternion).add(car.position)
+const jetSeat=(car,side,x,y)=>fitted(car,side*x,y,exhaustZ(x))
+const lightSeat=(car,side,[x,y,z])=>fitted(car,side*x,y,z)
 export function carLights(points,car,camera,t,power=1,brake=0){
-  let facing=new T.Vector3(0,0,1).applyQuaternion(car.quaternion)
-  let v=camera.position.clone().sub(car.position).normalize().dot(facing)
+  const facing=new T.Vector3(0,0,1).applyQuaternion(car.quaternion)
+  const v=camera.position.clone().sub(car.position).normalize().dot(facing)
+  const spec=machines[car.type]
   for(let side of [-1,1]){
-     if(v<.1){
-        let p=local(car,side*.787,(car.type===1||car.type===3)?.793:.689,-2.288)
-        let a=smooth(.09,-.87,v)*power
-        points.point(p,.48,.37,0x79cfff,a*.62)
-        points.point(p,.98,.075,0xa5ebff,a*.77,1)
-        points.point(p,.131,.099,0xffffff,a*.8,2)
-        let h=local(car,side*.766,.33,-2.462)
-        points.point(h,.84,.35,0x32afff,a*.19)
+     if(v<.14){
+        const p=lightSeat(car,side,spec.head)
+        const a=smooth(.12,-.83,v)*power
+        points.point(p,.46,.31,spec.beam,a*.56)
+        points.point(p,.738,.064,spec.tip,a*.58,1)
+        points.point(p,.157,.136,0xeaffff,a*.84,2)
+        points.point(fitted(car,side*.76,.237,-2.526),.621,.276,spec.ion,a*.142)
      }
-     if(v>-.1){
-        const p=local(car,side*.694,.763,2.398),a=smooth(-.08,.51,v)*power
-        points.point(p,.87,.37,0xff1238,(.414+brake*.56)*a)
-        points.point(p,.76,.053,0xff2142,(.51+brake*.38)*a,1)
-        let exhaust=local(car,side*((car.type===2||car.type===5)?.356:.681),(car.type===2||car.type===5)?.429:.297,2.48)
-        points.point(exhaust,.41,.35,0x06aaff,a*(.41+.09*Math.sin(t*18)))
+     if(v>-.14){
+        const p=lightSeat(car,side,spec.rear),a=smooth(-.12,.57,v)*power
+        points.point(p,.701,.318,spec.tail,(.356+brake*.67)*a)
+        points.point(p,.641,.056,spec.tail,(.34+brake*.47)*a,1)
+        for(let [x,y,r] of spec.drive){
+           const exhaust=jetSeat(car,side,x,y)
+           points.point(exhaust,r*2.7,r*2.31,spec.beam,a*(.34+.053*Math.sin(t*13)))
+        }
      }
   }
+  if(v>0&&brake>0)points.point(fitted(car,0,.257,2.418),.419,.177,0xff291a,brake*.81*power)
+}
+
+const plumeV=`
+ attribute vec3 beam,axis;
+ attribute vec4 shape;
+ varying vec2 uvJet;
+ varying vec3 tint;
+ varying vec2 state;
+ void main(){
+   vec3 right=cross(normalize(axis),normalize(cameraPosition-position));
+   float span=length(right);
+   right/=max(.0001,span);
+   vec3 p=position+axis*shape.y+right*shape.x;
+   uvJet=vec2(sign(shape.x),shape.y);
+   state=shape.zw;
+   tint=beam;
+   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+ }`
+const plumeF=`
+ varying vec2 uvJet,state;
+ varying vec3 tint;
+ void main(){
+   float t=uvJet.y;
+   float wave=sin(29.*t+state.x+.72*uvJet.x);
+   float u=abs(uvJet.x+.034*t*wave);
+   float wave2=sin(33.*t-.4+wave*.39);
+   float sw=(.68+.047*wave+.058*wave2)*(1.-t*.813);
+   float q=u/max(sw,.01);
+   float taper=1.-smoothstep(.39,1.,t);
+   float shock=clamp(.72-abs(wave2)*.87,0.,1.)*(.32+.68*taper);
+   float core=exp(-q*q*(9.-5.*shock));
+   float rim=(1.-smoothstep(.59,1.02,q))*.61+.23*exp(-q*q*1.3);
+   float halo=exp(-u*u*4.)*(1.-t)*.19;
+   vec3 light=tint*(halo+rim+core*.3)+mix(tint,vec3(1.),.74)*core*(.58+shock);
+   gl_FragColor=vec4(light*taper*state.y,1.);
+ }`
+// A single camera-facing plume per nozzle. View-dependent width avoids
+// double-bright seams and keeps the jet smooth even at a grazing angle.
+export class Plumes extends Quads{
+ constructor(n=24){
+    super(n,{vertexShader:plumeV,fragmentShader:plumeF})
+    this.tint=vertices(this.geometry,'beam',n,3)
+    this.axes=vertices(this.geometry,'axis',n,3)
+    this.style=vertices(this.geometry,'shape',n,4)
+    this.renderOrder=6
+ }
+ plume(p,dir,radius,col,phase,brightness){
+    if(this.used>=this.capacity)return
+    const rgb=color(col)
+    for(let j=0;j<4;j++){
+       const k=this.used*4+j
+       p.toArray(this.positions,k*3);dir.toArray(this.axes,k*3)
+       this.tint.set(rgb,k*3)
+       this.style[k*4]=radius*(j===0||j===3?-1:1)
+       this.style[k*4+1]=j<2?0:1
+       this.style[k*4+2]=phase
+       this.style[k*4+3]=brightness
+    }
+    this.used++
+ }
+}
+export function jetPlumes(batch,pts,car,t,power=1,display=false){
+ const jet=car.heat
+ if(jet<.033)return
+ const spec=machines[car.type]
+ for(let s of [-1,1])for(let [x,y,r] of spec.drive){
+    const source=jetSeat(car,s,x,y)
+    const cycle=t*27+s*.42+x
+    const flicker=1+.046*Math.sin(cycle)+.031*Math.cos(cycle*2.43)
+    const len=(display?1.016:1.635)*jet*flicker*(.46+3.6*r)
+    const dir=new T.Vector3(s*.023,.039,1).applyQuaternion(car.body.quaternion).applyQuaternion(car.quaternion).multiplyScalar(len)
+    const a=jet*power
+    batch.plume(source,dir,r*(car.type===4?1.35:1.53),spec.ion,cycle,a*.844)
+    pts.point(source,3.89*r,3.56*r,spec.beam,.333*a)
+    pts.point(source,1.46*r,1.46*r,spec.tip,.462*a)
+    pts.point(source.clone().addScaledVector(dir,.387),2.32*r,2.034*r,spec.ion,a*.328)
+    pts.point(source.clone().addScaledVector(dir,.877),1.97*r,1.627*r,spec.beam,a*.167)
+ }
 }
 export class Effects{
  constructor(scene){
-   this.lights=new Lights(640)
+   this.lights=new Lights(640);this.plumes=new Plumes()
    this.energy=new Ribbon(850,true);this.rubber=new Ribbon(420,false)
-   scene.add(this.lights,this.energy,this.rubber)
+   scene.add(this.lights,this.energy,this.rubber,this.plumes)
    this.trails=new Map()
    this.random=rand(2713);this.flecks=[]
    this.timer=0
@@ -143,7 +228,7 @@ export class Effects{
  reset(){
    this.trails.clear();this.flecks=[]
  }
- dispose(){this.lights.dispose();this.energy.dispose();this.rubber.dispose()}
+ dispose(){this.lights.dispose();this.plumes.dispose();this.energy.dispose();this.rubber.dispose()}
  frame(view,dt){
    const {race,cam,clock}=view
    this.timer+=dt
@@ -162,26 +247,8 @@ export class Effects{
      const axis=new T.Vector3(0,1,0).applyQuaternion(car.quaternion)
      const across=new T.Vector3(1,0,0).applyQuaternion(car.quaternion)
      const forward=new T.Vector3(0,0,-1).applyQuaternion(car.quaternion)
-     let jet=a.boost
-     if(jet>.06){
-       let len=(1.66+Math.sin(clock*53)*.154+Math.sin(clock*131)*.17)*jet
-       let m=(car.type===2||car.type===5)?.355:.68,y=(car.type===2||car.type===5)?.427:.302
-       for(let side of [-1,1]){
-         let origin=local(car,side*m,y,2.46)
-         let tip=local(car,side*m,y+.046,2.5+len)
-         for(let j=0;j<4;j++){
-           let width=j===0?.309:j===1?.226:j===2?.136:.071
-           let c=[0x303aff,0x127aff,0x37eaff,0xeaffff][j]
-           let w=axis.clone().multiplyScalar(width)
-           let end=origin.clone().lerp(tip,1-j*.132)
-           this.energy.stroke(origin,end,w,c,.85*jet,.054,w.clone().multiplyScalar(.14))
-           this.energy.stroke(origin,end,across.clone().multiplyScalar(width*.82),c,.64*jet,.092,across.clone().multiplyScalar(width*.16))
-         }
-         pts.point(origin,.66,.78,0x11abff,jet*power)
-         pts.point(origin,.27,.27,0xeaffff,jet*power)
-         pts.point(tip,.46,.41,0x3157ff,jet*.49*power)
-       }
-     }
+     const spec=machines[car.type],jet=car.heat
+     jetPlumes(this.plumes,pts,car,clock,power)
      if(i>2||dist>41)continue
      const history=this.trails.get(a)||[]
      this.trails.set(a,history)
@@ -189,20 +256,21 @@ export class Effects{
        let wheels=[],light=[]
        for(let side of [-1,1]){
           let x=side*.986
-          let wheel=local(car,x,.054,1.44)
+          let wheel=local(car,x,.054,axleZ[car.type][1])
           wheels.push(wheel)
-          light.push(local(car,side*.839,.766,2.382))
+          light.push(lightSeat(car,side,spec.rear))
           if(a.smoke>.28&&a.air<.12&&a.v>16){
              for(let j=0;j<(full?2:1);j++){
                const vel=axis.clone().multiplyScalar(.8+R()*2.34).addScaledVector(across,side*R()*1.83)
-               this.emit(wheel.clone().addScaledVector(across,(R()-.5)*.53),vel,R()*.33+.15,side>0?0xff52b3:0x68caff,a.smoke*(full?.43:.253),0)
+               this.emit(wheel.clone().addScaledVector(across,(R()-.5)*.53),vel,R()*.33+.15,side>0?spec.ion:spec.tip,a.smoke*(full?.43:.253),0)
              }
           }
           if(full&&a.hit>.115&&Math.sign(a.x)===side){
             for(let j=0;j<3;j++)this.emit(local(car,side*1.12,.29+R()*.37,R()*3.7-1.82),axis.clone().multiplyScalar(1+R()*6).addScaledVector(across,-side*R()*4).addScaledVector(forward,-R()*12),.12+R()*.16,0xffb932,1.23,1)
           }
-          if(full&&a.boost>.27){
-            this.emit(local(car,side*(.63+.49*R()),.3+.59*R(),2.375),axis.clone().multiplyScalar(R()*3).addScaledVector(across,side*R()*3),.086+R()*.108,0x40eaff,.79,1)
+          if(full&&jet>.27){
+            const [x,y,r]=spec.drive[Math.floor(R()*spec.drive.length)]
+            this.emit(jetSeat(car,side,x+(R()-.5)*r,y+(R()-.5)*r),axis.clone().multiplyScalar(R()*3).addScaledVector(across,side*R()*3),.086+R()*.108,spec.beam,.79,1)
           }
        }
        let last=history[0]
@@ -220,14 +288,14 @@ export class Effects{
             this.rubber.stroke(prev.wheels[k],seg.wheels[k],r,0x060619,.63*smooth(.97,.12,t))
             if(t<.27){
                let w=seg.across.clone().multiplyScalar(.053)
-               this.energy.stroke(prev.wheels[k],seg.wheels[k],w,k?0xfc458d:0x3aefff,.9*smooth(.27,.015,t))
+               this.energy.stroke(prev.wheels[k],seg.wheels[k],w,k?spec.beam:spec.ion,.9*smooth(.27,.015,t))
             }
          }
          if(prev.jet>.11&&t<.18){
             let w=seg.axis.clone().multiplyScalar(.062)
             let f=smooth(.18,0,t)*prev.jet
-            this.energy.stroke(prev.light[k],seg.light[k],w,0xfc094b,.91*f)
-            this.energy.stroke(prev.light[k],seg.light[k],w.clone().multiplyScalar(2.3),0xf4079d,.28*f)
+            this.energy.stroke(prev.light[k],seg.light[k],w,spec.tail,.83*f)
+            this.energy.stroke(prev.light[k],seg.light[k],w.clone().multiplyScalar(2.3),spec.ion,.28*f)
          }
        }
      }
@@ -249,7 +317,7 @@ export class Effects{
        pts.point(a.pos,r*1.27,r,a.col,t*a.a)
      }
    }
-   this.lights.done();this.energy.done();this.rubber.done()
+   this.lights.done();this.plumes.done();this.energy.done();this.rubber.done()
  }
  emit(pos,vel,duration,col,a,kind){
    if(this.flecks.length<180)this.flecks.push({pos,vel,max:duration,life:duration,col,a,kind})

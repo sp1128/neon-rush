@@ -1,10 +1,10 @@
-# 极夜竞速 · NEON RUSH 3.0.0
+# 极夜竞速 · NEON RUSH 3.1.0
 
 一款支持键盘和多点触控的中文街机赛车游戏。开着霜影 ZR 在沙海连续漂移集气，穿过光门进入磁悬浮车站，再去黑曜星渊挑战六连发卡和 450° 螺旋下坡。
 
-**6 辆赛车 · 9 张地图 · 27 段漂移练习 · 2 至 6 人同网对战**
+**6 辆机甲超跑 · 7 种车漆 · 9 张地图 · 27 段漂移练习 · 2 至 6 人好友对战**
 
-![巅峰三连的赛场实景与三辆新车](docs/preview.jpg)
+![从上到下依次是赤隼、凌波、星刃、狂蜂、霜影、玄雷的整车、氮气展开、轮圈与动力舱实景](docs/preview.jpg)
 
 ## 从源码开玩
 
@@ -23,7 +23,25 @@ npm run station
 
 初次构建需要下载 npm 依赖。WebGL 模式提供 3D 跟车、车库和赛道。缺少 WebGL 的设备会使用轻量画面，两种显示模式共用同一套赛道和驾驶规则。
 
-[手机设置](#iphone-快速开始) · [操作技巧](#玩法) · [赛道与练习](#赛道与练习) · [同网好友赛](#同网好友赛) · [开发和测试](#验证和二次开发) · [素材来源](#第三方组件)
+[近看六辆车](#机甲车库) · [手机设置](#iphone-快速开始) · [操作技巧](#玩法) · [赛道与练习](#赛道与练习) · [同网好友赛](#同网好友赛) · [开发和测试](#验证和二次开发) · [素材来源](#第三方组件)
+
+## 机甲车库
+
+在车库点 **赏车**，选 **尾翼**。先点 **制动** 看翼面上抬，再点 **氮气** 看翼面伸展、喷口点亮。再点一次当前动作即可收回。左右切车时会保留当前镜头，方便对照同一处细节。右上角色块可循环换漆，回到车库后保留车型和涂装。
+
+| 赛车 | 灯组与轮圈 | 动力舱 | 主动尾翼 | 喷口 |
+| --- | --- | --- | --- | --- |
+| 赤隼 R7 | 隼翼日行灯、五辐锻造轮圈 | 熔焰八角核心 | 折翼式尾翼 | 双焰矢量喷口 |
+| 凌波 GT | 冰蓝投射灯、双叉鱼骨轮圈 | 双涡轮冷却舱 | 流线升降翼 | 四环涡轮 |
+| 星刃 X | 星刃分体灯、涡扇封闭轮圈 | 六角脉冲核心 | 双垂尾飞翼 | 六角脉冲喷口 |
+| 狂蜂 S5 | 蜂巢矩阵灯、拉力锁圈 | 三联蜂巢核心 | 双层竞速翼 | 蜂巢涡轮 |
+| 霜影 ZR | 双弧冰晶灯、螺旋镂空轮圈 | 极光环形核心 | 月牙分体翼 | 悬浮脉冲环 |
+| 玄雷 V12 | 雷矛竖灯、交叉碳纤轮圈 | 双排十二缸进气栈 | 鲨鳍贯穿翼 | 四联加力喷口 |
+
+- **触屏和鼠标** 左右拖动绕车，上下拖动调俯仰。点 ＋ / − 或滚动鼠标滚轮缩放。
+- **键盘** 车库按 C 进入，按 1 至 6 依次看整车、车头、轮圈、核心、尾翼和喷口。用 A、D 或左右键换车，B 演示制动，N 演示氮气，C 或 Esc 返回。比赛中 C 仍用于切换跟车视角。
+- **3D 模式** 车速升高时尾翼会略微升起，刹车和开氮气各有独立动作。每个喷口的尾焰跟随车身姿态。轮圈随车轮转动，刹车卡钳保持在轮架上。车身更新保留原有性能、碰撞判定和操控设置。
+- **轻量模式** 使用同一批车型预先渲染的八个整车角度和四个专用机位。可切换动作状态，拖动会回到整车视角。比赛中按制动和喷射状态切换车身图像。
 
 ## 3.0 串联赛
 
@@ -104,11 +122,11 @@ npm run station
 
 星港入门段为 110° 右弯接 85° 左弯。熔芯两组反向 180° 连续发卡中，后一组的间距仅约 31 米。矩阵有 270° 螺旋上桥与 195° 回头。雪岭包括四连 174° 发卡、495° 螺旋下坡和约 109 米高差。所有路线均有变宽窄的路面、倾角变化和带实体分隔栏的绿色内线。碰栏后沿护栏减速滑行，方向和漂移输入仍有效。反打方向可以离开护栏，碰栏不会将车送回道路中央。持续擦墙只计一次碰撞，当前喷射和本次漂移的出弯奖励会取消。
 
-3.0.0 保留同一浏览器和站点内 2.2、2.3 系列的车型、涂装、操作偏好和战绩。新赛道和下山路线有独立纪录。默认画质根据设备性能调整抗锯齿、可见距离与渲染像素数，手动设置支持流畅、高清、超清和极致。
+3.1.0 保留同一浏览器和站点内 2.2、2.3、3.0 系列的车型、涂装、操作偏好和战绩。新赛道和下山路线有独立纪录。默认画质根据设备性能调整抗锯齿、可见距离与渲染像素数，手动设置支持流畅、高清、超清和极致。
 
 ## 同网好友赛
 
-用启动器页面上的“在这台电脑上玩”和手机二维码进入。各位车手在车库选好车再点“好友对战”。最先进入者为房主。房主可选单图和圈数，或点“多图串联”后编排路线，点“同步到房间”。房主更改赛制后需要重新准备。进度条的彩点显示好友的全程位置，白色菱形代表你。穿过光门时显示刚完成的赛段用时，已有好友通过时附上与该段最快时间的差值。结算页用亮绿色标出各段最快车手，名次按全程总用时排列。每个启动器提供一间 2 至 6 人房间。本站使用局域网 HTTP 和 WebSocket，不提供公网匹配、云账号或跨网转发。
+用启动器页面上的“在这台电脑上玩”和手机二维码进入。各位车手在车库选好车再点“好友对战”。最先进入者为房主。房主可选单图和圈数，或点“多图串联”后编排路线，点“同步到房间”。房主更改赛制后需要重新准备。进度条的彩点显示好友的全程位置，白色菱形代表你。穿过光门时显示刚完成的赛段用时，已有好友通过时附上与该段最快时间的差值。结算页用亮绿色标出各段最快车手，名次按全程总用时排列。每个启动器提供一间 2 至 6 人房间。扫码启动器使用局域网 HTTP 和 WebSocket，不提供公网匹配、云账号或跨网转发。
 
 所有人同时起步。好友之间不发生碰撞，驾驶按键立即在本地生效。主机按同一套 120 Hz 物理规则复算输入和完赛时间。比赛页的退出菜单不会暂停比赛。首位车手冲线后，其他人最多还有 60 秒完赛。好友赛单独结算，不计入单机纪录。仅在受信任的局域网内使用，二维码每次启动时更新，关闭启动窗口后停止分享。
 
@@ -122,7 +140,10 @@ npm run station
 | src/routes.js、guide.js | 赛道详解、海拔曲线、入弯和漂移提示 |
 | src/demo.js、debrief.js | 27 段示范的固定按键序列、入弯数据、碰栏分析和针对性练习 |
 | src/race.js、spray.js | 车辆动力学、漂移、碰撞、双喷、对手和计时 |
-| src/coachwork.js、wheels.js、finish.js | 车身曲面、轮毂、车漆与灯光 |
+| src/lineup.js、car.js、coachwork.js、metalwork.js | 车型参数、装配、车身曲面和机械零件 |
+| src/prow.js、sides.js、canopy.js、wheels.js | 前脸、侧裙、座舱、轮圈和卡钳 |
+| src/active-aero.js、reactor.js、propulsion.js、finish.js | 主动尾翼、能量核心、尾灯、喷口与车漆材质 |
+| src/studio.js、studio.css、stills.js | 赏车交互、特写相机和预渲染投影 |
 | src/sky.js、world.js、road.js、landmarks.js、orbit.js | 城市、光桥、路面、全息鲸群、反应炉和悬空晶体 |
 | src/ridge.js、passages.js | 高山地形、风力机、针叶林与隧道 |
 | src/maple.js、tidal.js | 枫林、山门、缆车、海面、灯塔与海底景物 |
@@ -133,7 +154,8 @@ npm run station
 | art/score/、assets/mix-*.sfx、assets/score.json | 原创歌词、语音干声、逐音节编曲、乐器合成、混音和三首可循环的立体声歌曲 |
 | art/soundbank.py、turbo.py、drivetrain.py、assets/drive.sfx、assets/drive.json | 制作 23 个声音片段，存储为 32 kHz 的 16 位 PCM 音频和片段索引 |
 | src/main.js、store.js | 游戏流程、设置和本地战绩 |
-| src/grid.js、room-link.js、room-ui.js、server/room.js | 局域网驾驶同步、房间、名次与结算 |
+| src/grid.js、room-link.js、room-ui.js、server/room.js | 驾驶同步、房间、名次与结算 |
+| server/online.js | 可选的公网邀请房间服务入口 |
 | share.cjs、server/landing.js、pack.mjs、build.mjs | 同网启动器、二维码、HTML 打包 |
 | art/ | 可选美术生成脚本 |
 
@@ -147,6 +169,8 @@ npm run station
 $env:TEST='1'
 node build.mjs
 node pack.mjs build/station
+python -X utf8 test/garage.py
+python -X utf8 test/online.py
 python -X utf8 test/run.py
 python -X utf8 test/maps.py
 python -X utf8 test/practice.py
@@ -182,13 +206,15 @@ Remove-Item Env:TEST
 npm run build
 ```
 
+`test/garage.py` 在 3D 和轻量模式下逐车检查七色涂装、六种镜头、尾翼和氮气演示、缩放、旋转、开赛与漂移，也覆盖移动窗口触控和横竖屏切换。`test/online.py` 仅在本机启动临时服务，模拟邀请进房、选车同步、独立房间与跨浏览器开赛，不发送真实邀请。两项测试使用本机 Chrome 和 Playwright WebKit。
+
 `test/landscape.py` 检查启动横屏、旋转后的双指转向与滑动、滚动菜单、音量滑杆、原生锁屏拒绝时的回退和显示选择保存。`test/album.py` 检查音乐解码、切换、暂停和试听。`test/iphone.py` 和 `test/orientation.py` 使用 Playwright WebKit 模拟浏览器，未连接真实手机。`test/fingers.py` 在 Chromium 中测试多指滑动、擦墙与双喷，在 Chromium 和 WebKit 中检查短按、设置保存和手动复位。`test/zoom.py` 测试防缩放和已放大时的可用区域。`test/paddim.py` 检查多种安全区、按键尺寸和油门组合。`test/orientation.py`、`test/matrix.py` 还需要 NumPy，`test/qr.py` 需要 OpenCV 并预先运行 `node build/station/station.cjs --no-open --self-check --qr-page`。如修改内置中文文案，可用 art/font.py 重新提取字形。字体源默认是 Windows 的 NotoSansSC-VF.ttf，也可用环境变量 `NEON_HAN_FONT` 指定字体文件的完整路径。字体裁剪使用 fontTools 和 Brotli。未收录文字将回退至系统字体。
 
 重新制作音效可运行 `python -X utf8 art/soundbank.py`，需要 NumPy 和 SciPy。加 `--wav` 可将每个声音另存至 build/sfx。随后重新打包网页。`python -X utf8 test/mixer.py` 通过 Chromium 的 OfflineAudioContext 输出试听片段和 44.1、48 kHz 满音量混音，检查峰值、静音和中途取消。手机触屏用 Chromium 与 WebKit 的模拟窗口验证，浏览器测试不代表实体手机的音质或帧率。
 
-轻量版车库按车型加载单独的贴图。仅重绘车库车辆时可在打包完 art/bake.mjs 后执行 `python art/bake.py --showroom`。`test/clearance.py` 会检查护栏以内的静态场景点和长边中点，避开可通行区域内设计好的近道分隔栏。
+轻量版车库按车型加载单独的贴图。修改车模后先执行 `npm run build` 和 `node art/bake.mjs`，再用 `python -X utf8 art/bake.py --cars` 同时重绘车库、比赛和尾翼展开图集，最后重新运行 `npm run build`。仅重绘车库可将 `--cars` 改为 `--showroom`。`test/clearance.py` 会检查护栏以内的静态场景点和长边中点，避开可通行区域内设计好的近道分隔栏。
 
-如需重绘城市、云层与路面，可用 art/skyline.py、art/alps.py、art/valley.py 和 art/paint.py，依赖 Pillow、NumPy、OpenCV 和 SciPy。修改车型后若要更新轻量模式图集，在项目根目录先运行 `npm run build`、`node art/bake.mjs`、`python art/bake.py`，再重新打包 HTML。更新赛道预览可运行 `python test/thumbs.py`，挑选截图替换 assets/track0.webp 到 track8.webp。
+如需重绘城市、云层与路面，可用 art/skyline.py、art/alps.py、art/valley.py 和 art/paint.py，依赖 Pillow、NumPy、OpenCV 和 SciPy。更新赛道预览可运行 `python test/thumbs.py`，挑选截图替换 assets/track0.webp 到 track8.webp。
 
 ## 第三方组件
 

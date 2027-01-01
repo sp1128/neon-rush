@@ -1,3 +1,4 @@
+import {spriteCamera} from '../src/stills.js'
 import * as T from 'three'
 import {Pipeline} from '../src/render.js'
 import {Garage} from '../src/garage.js'
@@ -45,15 +46,15 @@ async function bake(){
        car.shadow.visible=false
        scene.add(car)
     }
-    const yaw=mode?-angle*.168:(2.417-angle*PI*.25)
-    const distance=mode?7.58:6.94
-    cam.position.set(0,mode?2.785:1.523,distance)
-    cam.rotation.set(-Math.atan2(cam.position.y-(mode?.399:.491),distance),0,0)
-    const fh=mode?3.62:3.11
+    const extra=!mode&&angle>=8
+    const {yaw,distance,height,target,span:fh}=spriteCamera(mode,angle)
+    cam.position.set(0,height,distance)
+    cam.rotation.set(-Math.atan2(height-target,distance),0,0)
     cam.fov=360/PI*Math.atan(fh/(distance*2))
     cam.updateProjectionMatrix()
     car.rotation.y=yaw
-    car.animate(0,0,mode?0:-.29)
+    const deploy=mode?angle>=4:angle===9||angle===10
+    car.animate(0,0,mode?0:-.196,0,extra&&angle===11?1:0,0,1,deploy?1:0)
     car.material.uniforms.paint.value.setScalar(black?0:.93)
     car.material.uniforms.trim.value.set(.13,.957,1)
     renderer.setRenderTarget(frame)

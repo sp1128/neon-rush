@@ -33,7 +33,7 @@ export function waiting(link){
    const track=tracks[config.track],series=config.series
    const kind=config.precision?' · 窄门挑战':''
    const note=people.length===1
-      ?(legacy?'让好友扫电脑上的同一个二维码，选好赛车后点「好友对战」。':'把邀请链接发给好友，好友打开后点「好友对战」即可加入（打开链接会自动进房）。')
+      ?(legacy?'让好友扫电脑上的同一个二维码，选好赛车后点「好友对战」。':'把邀请链接发给好友，打开就能自动加入这间房。')
       :series?'每图一圈。穿过光门继续比赛，按全程用时排名。'
       :legacy?'房主选择赛道和圈数，其他车手点击准备。比赛期间请保持启动窗口开启。':'房主选择赛道和圈数，其他车手点击准备。'
    const header=series?`<div class="plan-label"><b>${series.length} 图串联${kind}</b><small>${totalKm(series)} KM  /  ${totalBends(series)} 弯</small></div>

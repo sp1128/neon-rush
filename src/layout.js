@@ -1,3 +1,4 @@
+import {studioMarkup} from './studio.js'
 import {presets,totalKm,totalBends} from './itinerary.js'
 import {icon,iconButton,wordmark,arrows,emblem} from './icons.js'
 import {cars,paints,modes,tracks,difficulties,isDownhill,grades,linked,validSeries} from './catalog.js'
@@ -36,6 +37,7 @@ export function install(){
    <div class="paint-label"><span>车身涂装</span><span class="hair"></span><span id="paintName"></span></div>
    <div id="swatches" aria-label="选择车身涂装">${paints.map(({name,hex},i)=>`<button type="button" class="swatch" data-do="paint" data-paint="${i}" aria-label="${name}" title="${name}" style="--paint:#${hex.toString(16).padStart(6,'0')}"><i></i></button>`).join('')}</div>
  </div>
+ ${studioMarkup()}
  <div class="spin-hint">${icon('rotate')}拖动查看赛车</div>
  <div class="dock">
    <button type="button" class="course-button" data-do="raceSetup" aria-label="选择赛道和比赛模式">
@@ -182,7 +184,7 @@ export function settings(inRace,pipe){
     return '<div class="field"><span>'+label+'</span><div class="slider"><input id="'+key+'" type="range" aria-label="'+label+'" min="'+min+'" max="100" value="'+n+'"><b id="'+key+'Text">'+n+'%</b></div></div>'
  }
  const section=(id,title)=>'<h3 class="pref-head" id="section'+id+'">'+title+'</h3>'
- return heading('游戏设置','SETTINGS  /  3.0')+`
+ return heading('游戏设置','SETTINGS  /  3.1')+`
  <div class="scroller">
     ${section(0,'驾驶操控')}
     ${touch?'<div class="field"><span>按键布局</span>'+tabs('padStyle',['手游','原版'],prefs.padStyle)+'</div>':''}

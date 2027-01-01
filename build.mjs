@@ -3,7 +3,7 @@ import {readFileSync as read,writeFileSync as write,existsSync,mkdirSync} from '
 import path from 'node:path'
 const entry=process.env.ENTRY||'src/main.js'
 const output=process.argv[2]||'build/index.html'
-const css=['main','dialog','hud','sizes','room','championship'].map(s=>'src/'+s+'.css').filter(s=>existsSync(s)).map(s=>read(s,'utf8')).join('\n')
+const css=['main','dialog','hud','sizes','room','championship','studio'].map(s=>'src/'+s+'.css').filter(s=>existsSync(s)).map(s=>read(s,'utf8')).join('\n')
 // Compile the alternate layout from exactly the same CSS. A 90° clockwise
 // stage needs swapped breakpoints, logical viewport units and rotated cutouts.
 // Unit lengths are measured from the visible viewport (including Safari bars).

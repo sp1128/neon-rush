@@ -1,3 +1,4 @@
+import {Studio} from './studio.js'
 import {newFallback,LiteGarage,LiteRace} from './lite.js'
 import {Garage} from './garage.js'
 import {Pipeline} from './render.js'
@@ -61,7 +62,7 @@ const palettes=[
 ]
 class Game{
  constructor(){
-   this.demoRate=.5;this.phase='boot';this.modal='';this.time=0;this.last=0;this.lastDraw=-1
+   this.demoRate=.5;this.phase='boot';this.modal='';this.time=0;this.last=0;this.lastDraw=-1;this.drawRemainder=0
    this.frameT=0;this.count=0;this.acc=0;this.gameOverT=0
    this.audio=new Sound()
    this.audio.onMusicState=state=>{
@@ -116,6 +117,7 @@ class Game{
    }
    await Promise.race([fonts,new Promise(done=>setTimeout(done,400))])
    this.garage.velocity=0
+   this.studio=new Studio(this)
    this.bind()
    this.toLobby()
    setTimeout(()=>this.link?.autoJoin(),0)
@@ -217,7 +219,7 @@ class Game{
    if(this.view){
       this.view.frame(0,this.introVal(),this.gameOverT?clamp(this.gameOverT/1.45):0)
       this.hud.resize()
-   }else if(this.garage)this.garage.draw(this.time,0)
+   }else if(this.garage)this.garage.draw(prefs.motion?this.time:0,0)
  }
  resetTimer(){
    this.last=performance.now()
@@ -361,8 +363,16 @@ class Game{
  async action(id,b){
    if(['loading','boot','error','finish'].includes(this.phase))return
    const i=Number(b?.dataset.idx)
+   if(id==='modelPrev'||id==='modelNext')id=id==='modelPrev'?'prev':'next'
    if(id!=='sound')this.audio.enable()
    if(!['sound','prev','next','start','restart','listen','listenMusic','song','boostTone'].includes(id))this.audio.cue('click')
+   if(this.phase==='home'&&!this.modal){
+      if(this.studio.handle(id,i)){
+         if(id==='dismissStudio'||id==='nextPaint')syncLobby()
+         return
+      }
+      if(this.studio.open&&!['prev','next'].includes(id))return
+   }
    if(this.link?.handle(id,b))return
    if(this.modal==='settings'&&id==='prefJump'){
       prefSection(i);return
@@ -439,7 +449,8 @@ class Game{
       prefs.type=mod(prefs.type+(id==='prev'?-1:1),cars.length)
       const change=this.garage.select(prefs.type,prefs.paints[prefs.type])
       if(this.pipe.lite&&change)change.catch(()=>this.fail('车辆预览未能加载，请重新打开完整网页。'))
-      this.garage.offset=id==='prev'?-.21:.21
+      this.garage.offset=!prefs.motion||this.studio.open?0:id==='prev'?-.21:.21
+      if(this.studio.open)this.studio.aim(this.studio.part,false)
       this.audio.cue('car');remember();syncLobby()
       $('carName').classList.remove('swapping')
       void $('carName').offsetWidth
@@ -571,7 +582,7 @@ class Game{
    syncLobby()
    this.resize()
    this.garage.light()
-   this.garage.draw(this.time,0)
+   this.garage.draw(prefs.motion?this.time:0,0)
    this.reveal();this.resetTimer()
  }
  async start(demo=false){
@@ -711,7 +722,8 @@ class Game{
       this.time+=dt
       if(this.phase==='home'&&!this.modal){
          const g=this.garage,drag=this.controls.drag
-         const rotating=drag||Math.abs(g.velocity)>.012||Math.abs(g.offset)>.001
+         const adjusting=this.studio.step(dt)
+         const rotating=drag||adjusting||Math.abs(g.velocity)>.012||Math.abs(g.offset)>.001
          if(!drag){
             g.angle+=g.velocity*dt
             g.velocity=damp(g.velocity,0,5.72,dt)
@@ -719,9 +731,10 @@ class Game{
          g.offset=damp(g.offset,0,9.64,dt)
          if(rotating||t-this.lastDraw>=(prefs.motion?39:250)){
             this.lastDraw=t
-            g.draw(prefs.motion?this.time:0,dt,!!rotating||this.frameT%5===0)
+            g.draw(prefs.motion?this.time:0,Math.min(.13,delta+this.drawRemainder),!!rotating||this.frameT%5===0)
+            this.drawRemainder=0
             this.frameT++
-         }
+         }else this.drawRemainder+=dt
       }else if(moving.includes(this.phase)){
          this.advance(dt,delta)
          this.adapt(delta)

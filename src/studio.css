@@ -1,0 +1,125 @@
+/* The inspection controls sit outside the model's orbit, with the same
+   logical dimensions in landscape, upright, and CSS-rotated viewports. */
+#showCar{
+ position:absolute;top:var(--gt);left:calc(50% - 3.5em);height:var(--btn);width:7em;
+ gap:.51em;font-size:clamp(13px,1.07 * var(--u),23px);font-weight:800;letter-spacing:.09em;
+ border:1px solid #79eaff92;border-radius:6px;background:linear-gradient(115deg,#092739ec,#09182bef);
+ color:#e6fcff;box-shadow:inset 4px 0 0 var(--aqua),0 4px 22px #03335c48
+}
+#showCar .icon{width:1.32em;height:1.32em;color:var(--aqua)}
+#home.in-studio header,#home.in-studio>.garage-info,#home.in-studio>.spin-hint,
+#home.in-studio>.dock,#home.in-studio>#showCar{display:none}
+#home.in-studio:before{
+ background:linear-gradient(#02051be8,rgba(5,8,33,.45) 12%,transparent 23%,transparent 70%,#05062063 79%,#03051bf7)
+}
+#home.in-studio:after{display:none}
+#studio{
+ --fs:clamp(13px,min(1.16vw,2.42vh),25px);--key:clamp(38px,min(3.92vw,6.05vh),72px);
+ font-size:var(--fs);position:absolute;inset:0;pointer-events:none;
+}
+#studio button{pointer-events:auto;touch-action:none;min-height:var(--key);font-weight:800}
+.show-top,.show-bottom{position:absolute;left:var(--g);right:var(--gr)}
+.show-top{top:var(--gt);display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.show-tools,.show-name,.show-top>button,.show-bar,.show-views,.show-tests,.show-notes,.show-notes span{display:flex;align-items:center}
+.show-name{gap:1.01em}
+.show-name .square{--btn:var(--key);border-radius:5px}
+#showName{color:white;min-width:5em;text-align:center;white-space:nowrap;font-size:1.66em;letter-spacing:.04em;font-weight:900;text-shadow:0 2px 8px #031335}
+#showName b{font:italic 900 1.1em/1 var(--race);color:var(--ion);letter-spacing:0}
+.show-tools{gap:.51em;justify-self:end}
+.show-tools button,.show-top>button{
+ background:linear-gradient(125deg,#142447e6,#080f27ed);border:1px solid #b0dafe62;border-radius:6px
+}
+.show-top>button{justify-self:start;padding:0 1.07em 0 .69em;gap:.2em;color:#effaff}
+.show-top>button .icon{color:var(--aqua)}
+.show-tools button{width:var(--key);font:800 1.37em/1 var(--tech);line-height:1}
+.show-tools button .icon{width:.94em;height:.94em}
+.show-tools i{display:block;width:.52em;height:.52em;margin-right:.3em;border-radius:50%;border:1px solid #ffffffe3;background:var(--show-paint)}
+.show-tools [data-do=nextPaint]{width:calc(1.41 * var(--key));margin-right:.29em}
+.show-bottom{
+ --tray:min(61em,100%);display:flex;flex-direction:column;align-items:center;bottom:max(calc(var(--gb)*.8),env(safe-area-inset-bottom,0px) + 7px)
+}
+.show-bar,.show-notes{width:var(--tray);justify-content:space-between}
+.show-notes{
+ color:#d9e5fd;font-size:.92em;text-shadow:0 1px 6px #05051d,0 1px 2px #000;
+ margin-bottom:.89em;line-height:1.24;gap:.78em
+}
+.show-notes b{display:flex;align-items:center;gap:.61em;letter-spacing:.032em;white-space:nowrap}
+.show-notes b:before{content:"";width:.36em;height:1.07em;transform:skew(-15deg);background:var(--ion);box-shadow:0 0 12px var(--ion)}
+.show-notes span{gap:.38em;color:#d1ddf4}
+.show-notes .icon{font-size:1.31em;color:white}
+.show-bar{gap:1.11em}
+.show-views{
+ flex:1;padding:.326em;gap:.23em;overflow:visible;background:#070e27e8;
+ border:1px solid #acc6ff59;border-radius:.52em
+}
+.show-views button{flex:1;letter-spacing:.058em;min-width:0;border-radius:.333em;color:#c5d2ed}
+.show-views button[aria-pressed=true]{background:var(--aqua);color:#031029;box-shadow:0 0 1.43em #26daee3a}
+.show-tests{gap:.61em;width:29.2%}
+.show-tests button{
+ flex:1;gap:.38em;border-radius:.43em;background:linear-gradient(125deg,#172448,#0d1230ec);
+ border:1px solid #a6caff87;letter-spacing:.044em;height:calc(var(--key) + .652em + 2px)
+}
+.show-tests button .icon{color:#ff7f87;font-size:1.18em}
+.show-tests [data-do=powerTest] .icon{color:var(--lemon)}
+.show-tests button[aria-pressed=true]{background:#ff536d;color:#130924;border-color:#ff98b0}
+.show-tests [data-do=powerTest][aria-pressed=true]{background:var(--lemon);color:#0b1029;border-color:#f0ff99}
+.show-tests button[aria-pressed=true] .icon{color:inherit}
+@media(hover:hover) and (pointer:fine){
+ #showCar:hover,#studio button:not(:disabled):hover{filter:brightness(1.27);box-shadow:inset 0 0 0 1px var(--aqua)}
+}
+@media (min-aspect-ratio:107/100) and (max-height:584px){
+ #showCar{font-size:clamp(11px,3vh,15px);width:6.53em;left:calc(46% - 3.26em);min-height:31px}
+ #studio{--key:clamp(31px,8.98vh,46px);--fs:clamp(11px,3.1vh,16px)}
+ .show-top{top:max(2.99vh,env(safe-area-inset-top,0px) + 4px)}
+ .show-bottom{--tray:min(59em,100%);bottom:max(3.4vh,env(safe-area-inset-bottom,0px) + 5px)}
+ .show-notes{margin-bottom:.56em}
+ .show-bar{gap:.81em}
+ .show-views{padding:.242em}
+ .show-tests button{height:calc(var(--key) + .484em + 2px)}
+}
+@media (min-aspect-ratio:107/100) and (max-width:711px){
+ #showCar{left:calc(40.5% - 2.87em);width:5.76em;font-size:11px}
+ .show-tests{gap:.39em}
+ .show-views{gap:.153em}
+ .show-tests button{gap:.22em}
+}
+@media (min-aspect-ratio:107/100) and (max-width:499px){
+ #showCar{left:calc(var(--g) + 2px);top:calc(var(--gt) + 11vh);width:5.23em;font-size:10px;min-height:24px;height:26px}
+ .show-tools button,.show-name .square{width:29px}
+ .show-tools,.show-name{gap:.3em}
+ #studio{--key:28px;--fs:10px}
+ .show-tools i{display:none}
+ .show-tools [data-do=nextPaint]{width:29px}
+ .show-bar{gap:.44em}
+}
+@media (max-aspect-ratio:1069/1000){
+ #showCar{top:max(19.78vh,calc(var(--gt) + var(--btn) + 10.63vh));left:auto;right:var(--gr);
+    width:6.06em;font-size:clamp(11px,3.26vw,17px);height:clamp(31px,4.38vh,43px)}
+ #studio{--fs:clamp(12px,3.61vw,21px);--key:clamp(36px,10.29vw,58px)}
+ .show-name{grid-column:1/-1;grid-row:2;margin-top:1.23em;justify-self:center}
+ .show-tools{grid-column:3;grid-row:1}
+ .show-bar{display:grid;grid-template-columns:100%;gap:.72em}
+ .show-views{gap:0;padding:.27em}
+ .show-tests{width:100%;gap:.73em}
+ .show-notes{font-size:.86em;margin-bottom:1.18em}
+ .show-notes span{gap:.24em}
+ #showName{font-size:1.7em}
+ .show-tests button{height:calc(var(--key) + .55em)}
+}
+@media (max-aspect-ratio:1069/1000) and (min-aspect-ratio:58/100){
+ #studio{--key:clamp(33px,5.862vh,56px);--fs:min(2.36vw,2.271vh)}
+ .show-name{grid-column:2;grid-row:1;margin-top:0}
+ .show-top>button{padding:0 .5em}
+ .show-tools{gap:.3em}
+ .show-tools [data-do=nextPaint]{margin-right:0}
+ .show-tools i{display:none}
+ .show-bar{display:flex;gap:.73em}
+ .show-tests{width:28%;gap:.44em}
+ .show-tests button{gap:.2em}
+ .show-notes{margin-bottom:.71em}
+}
+@media (max-aspect-ratio:1069/1000) and (max-height:650px){
+ #showCar{top:calc(var(--gt) + var(--btn) + 9.38vh);font-size:11px}
+ .show-name{gap:.61em}
+ #studio{--key:clamp(30px,5.29vh,35px);--fs:clamp(11px,3vw,14px)}
+}

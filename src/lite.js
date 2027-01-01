@@ -1,3 +1,6 @@
+import deployed from '../assets/deploy.webp'
+import {machines,axleZ,exhaustZ} from './lineup.js'
+import {projectSprite} from './stills.js'
 import show0 from '../assets/showroom0.webp'
 import show1 from '../assets/showroom1.webp'
 import show2 from '../assets/showroom2.webp'
@@ -66,6 +69,90 @@ function glow(c,x,y,w,h,col){
  g.addColorStop(0,col+'ba');g.addColorStop(.47,col+'57');g.addColorStop(1,col+'00')
  rect(c,-1,-1,2,2,g);c.restore()
 }
+// Precompute a soft, ridged jet once per vehicle. The low-power renderer
+// only scales and rotates this small surface to the projected nozzle axis.
+const flares=[]
+function jetSprite(type){
+   if(flares[type])return flares[type]
+   const w=176,h=72,c=canvas2d(w,h),data=c.createImageData(w,h)
+   const {ion,beam,tip}=machines[type],hot=color(tip),edge=color(beam),base=color(ion)
+   for(let x=0;x<w;x++){
+      const t=x/(w-1),wave=Math.sin(t*31-.4)
+      const b=.57*(1-.795*t)*(1+.087*wave)
+      const fall=(1-smooth(.34,1,t))*smooth(0,.075,t)
+      for(let y=0;y<h;y++){
+         const u=(y+.5)*2/h-1
+         const q=(u+.029*t*wave)/b
+         const iris=Math.exp(-q*q*(7-2*wave))
+         const mid=Math.exp(-q*q*1.9)
+         const glow=Math.exp(-u*u*4.6)
+         const core=iris*(.57+.29*(1-Math.abs(wave)))
+         const i=(y*w+x)*4
+         for(let k=0;k<3;k++){
+            const intensity=hot[k]*core+base[k]*mid*.63+edge[k]*glow*.29
+            data.data[i+k]=255*intensity
+         }
+         data.data[i+3]=255*fall*(.65+.26*mid)*smooth(1,.77,Math.abs(u))
+      }
+   }
+   c.putImageData(data,0,0)
+   flares[type]=c.canvas
+   return c.canvas
+}
+function highlights(c,project,type,frame,power,brake,clock,game){
+   const spec=machines[type],rear=game||[2,3,4,8,9,10,11].includes(frame)
+   const ion=rgb(spec.ion)
+   for(const s of [-1,1]){
+      const [x,y,z]=rear?spec.rear:spec.head
+      let [ox,oy,k]=project(s*x,y,z)
+      if(!rear){
+         if(frame===1||frame===5)continue
+         glow(c,ox,oy,k*.349,k*.169,rgb(spec.tip))
+         glow(c,ox,oy,k*.703,k*.041,rgb(spec.beam))
+         continue
+      }
+      if(frame===8&&!game)continue
+      glow(c,ox,oy,k*(brake?.608:.372),k*(brake?.235:.137),rgb(spec.tail))
+      if(brake)glow(c,ox,oy,k*.503,k*.064,'#ff6645')
+      if(power<=.05)continue
+      for(const [width,h,r] of spec.drive){
+         const z=exhaustZ(width)
+         const [x0,y0,size]=project(s*width,h,z)
+         const len=(game?1.474:.917)*power*(.479+3.51*r)*(1+.064*Math.sin(clock*32+s*width))
+         const [x1,y1]=project(s*(width+.028),h+.029*len,z+len)
+         c.save()
+         c.globalCompositeOperation='lighter'
+         c.translate(x0,y0);c.rotate(Math.atan2(y1-y0,x1-x0))
+         const l=Math.hypot(x1-x0,y1-y0),radius=r*size
+         const spread=radius*(type===4?1.282:1.554)
+         const intensity=c.globalAlpha*clamp(power*1.24)
+         c.globalAlpha=intensity*.54
+         glow(c,0,0,radius*2.12,radius*1.836,ion)
+         c.globalAlpha=intensity
+         c.drawImage(jetSprite(type),-radius*.215,-spread,l+radius*.215,spread*2)
+         c.restore()
+      }
+   }
+}
+function liteFrame(g,frame,w,h){
+ const {shot:f,type}=g
+ const rear=f.test==='power',brake=f.test==='brake'
+ const shot=f.part
+ if(shot===0){
+    if(f.test)frame=rear?9:11
+    const cw=Math.min(w*1.067,h*1.874)*f.scale,ch=cw*.5
+    const offX=[-.062,-.013,.034,.022,-.034,.014,.046,.03,0,.062,.059,.061][frame]
+    return {frame,cw,ch,cx:w*.5-offX*cw,cy:h*.453-.033*ch}
+ }
+ frame=[0,7,1,8,brake?11:rear?9:2,rear?10:brake?11:3][shot]
+ const [X,Y,Z,spanX,spanY]=[
+   [],[0,.487,-1.95,3.16,2.01],[-1.102,.457,axleZ[type][0],2.413,1.767],
+   [0,1.163,1.091,2.412,2.412],[0,machines[type].wing[3]+(rear?.327:.157),1.961,3.967,2.127],[0,.421,2.354,3.28,1.791]
+ ][shot]
+ const [tx,ty,k]=projectSprite(false,frame,0,0,1)(X,Y,Z)
+ const cw=Math.min(w/spanX,h/spanY)/k*f.scale
+ return {frame,cw,ch:cw*.5,cx:w*.5-tx*cw,cy:h*.451-ty*cw}
+}
 function quad(c,t,r,b,l,col){
  c.beginPath();c.moveTo(t[0],t[1]);c.lineTo(r[0],r[1]);c.lineTo(b[0],b[1]);c.lineTo(l[0],l[1]);c.closePath()
  c.fillStyle=col;c.fill()
@@ -83,12 +170,12 @@ export async function newFallback(canvas,type=0){
    lite:true,w:1,h:1,ctx,
    async prepare(track,series){
      const ids=series||[track],panos=new Map()
-     const [,bodies,trees]=await Promise.all([
+     const [,bodies,trees,active]=await Promise.all([
         Promise.all(ids.map(async i=>panos.set(i,i===currentZone?sky:await load(skies[i])))),
-        cars[1]||load(racers),ids.includes(4)?maples||load(leaves):null
+        cars[1]||load(racers),ids.includes(4)?maples||load(leaves):null,cars[2]||load(deployed)
      ])
      this.panos=panos
-     sky=panos.get(track);cars[1]=bodies;maples=trees;currentZone=track
+     sky=panos.get(track);cars[1]=bodies;cars[2]=active;maples=trees;currentZone=track
    },
    resize(w,h,pixel,quality,menu){
      const ratio=Math.min(pixel,Math.sqrt((menu?3150000:2390000)/(w*h)))
@@ -119,10 +206,9 @@ export class LiteGarage{
    let {ctx:c,w,h}=this.pipe
    let a=w/h,tall=a<1.07
    let frame=mod(Math.round(-this.angle*4/PI),8)
-   const image=sprite(0,this.type,this.paint,frame)
-   const cw=tall?Math.min(w*1.06,h*.907):Math.min(w*.708,h*1.49),ch=cw*.5
-   const cx=w*(tall?.50:.614)-[-.043,.005,.045,.032,-.069,-.003,.034,.026][frame]*cw
-   const cy=h*(tall?.449:.535)
+   let cw=tall?Math.min(w*1.051,h*.887):Math.min(w*.706,h*1.482),ch=cw*.5
+   let cx=w*(tall?.50:.614)-[-.06,-.013,.036,.027,-.036,.013,.046,.024][frame]*cw
+   let cy=h*(tall?.449:.527)
    let H=tall?Math.min(w*1.25,h):h,W=H*1.75,X=tall?w*.5-W*.604:(w-W)*.5,Y=cy-H*.535
    const bg=gradient(c.createLinearGradient(0,0,0,h),['#060720','#171440','#070a1d'])
    rect(c,0,0,w,h,bg)
@@ -132,19 +218,18 @@ export class LiteGarage{
       rect(c,0,Y,w,H*.156,gradient(c.createLinearGradient(0,Y,0,Y+H*.156),['#090b28','#090b2800']))
       rect(c,0,Y+H*.69,w,H*.31,gradient(c.createLinearGradient(0,Y+H*.69,0,Y+H),['#0a0d2400','#070a1d']))
    }
-   const floor=cy+ch*[.313,.24,.315,.35,.34,.24,.3,.35][frame]
+   if(this.shot)({cw,ch,cx,cy,frame}=liteFrame(this,frame,w,h))
+   const image=sprite(0,this.type,this.paint,frame)
+   const floor=cy+ch*[.363,.267,.364,.387,.375,.269,.364,.393,.446,.419,.405,.411][frame]
    c.save()
    c.globalAlpha=.27;c.translate(cx+cw*.02,floor)
    c.scale(1,-.52)
    c.drawImage(image,-cw*.5,cy-ch*.5-floor,cw,ch)
    c.restore()
-   glow(c,cx,floor,cw*.48,ch*.19,'#00eaff')
+   glow(c,cx,floor,cw*.48,ch*.19,rgb(machines[this.type].ion))
    glow(c,cx,floor-ch*.031,cw*.45,ch*.24,'#000016')
    c.drawImage(image,cx-cw*.5,cy-ch*.5,cw,ch)
-   if(frame===0){
-     glow(c,cx-.198*cw,cy+.081*ch,cw*.071,ch*.039,'#cbfaff')
-     glow(c,cx-.198*cw,cy+.081*ch,cw*.19,ch*.018,'#80cfff')
-   }
+   highlights(c,projectSprite(false,frame,cx,cy,cw),this.type,frame,this.previewPower||0,this.previewBrake||0,t,false)
  }
 }
 const schemes=[
@@ -475,24 +560,18 @@ export class LiteRace{
     let cw=at.k*6.16,ch=cw*.5
     let ang=p.angle+p.slip+p.turn*.052*(1-p.smoke)*clamp(p.v/23),n=clamp(Math.round(Math.abs(ang)*5.4),0,3)
     if(main&&finish>0)n=Math.round(lerp(n,3,finish))
-    let img=sprite(1,p.type,p.paint,n)
+    let img=sprite(p.boost>.24||p.brake?2:1,p.type,p.paint,n)
     c.save();c.translate(x,y)
     if(p.id<0)c.globalAlpha=.42
     if(ang<0)c.scale(-1,1)
     glow(c,0,ch*.07+at.k*p.air,cw*.34,ch*.22,'#000015')
-    glow(c,0,ch*.041+at.k*p.air,cw*.32,ch*.08,'#11b8ff')
+    glow(c,0,ch*.041+at.k*p.air,cw*.32,ch*.08,rgb(machines[p.type].ion))
     c.drawImage(img,-cw*(.5-n*.028),-ch*.832,cw,ch)
-    for(let s of [-1,1]){
-       let ox=cw*(s*.145-.047*n)
-       glow(c,ox,-ch*.192,cw*.155,ch*.077,'#ff1447')
-       if(p.boost>.09){
-          let len=(.242+.026*Math.sin(this.clock*56))*cw*p.boost
-          let X=ox+n*(-cw*.04)
-          let grad=gradient(c.createLinearGradient(X,0,X,len*.91),['#ffffff','#22ffff','#3143ff00'])
-          quad(c,[X-cw*.042,-ch*.067],[X+cw*.042,-ch*.067],[X+s*len*.21-len*n*.17,len*.74],[X+s*len*.21-len*n*.17,len*.74],grad)
-          glow(c,X,-ch*.019,cw*.144,ch*.21,'#1cd8ff')
-       }
-       if(p.smoke>.36)glow(c,ox,-ch*.041,cw*.17,ch*.23,'#e065ee')
+    const project=projectSprite(true,n,cw*n*.028,-ch*.332,cw)
+    highlights(c,project,p.type,n,p.boost,p.brake,this.clock,true)
+    if(p.smoke>.36)for(let s of [-1,1]){
+       const [x0,y0]=project(s*.983,.09,axleZ[p.type][1])
+       glow(c,x0,y0,cw*.151,ch*.203,rgb(machines[p.type].ion))
     }
     c.restore()
  }

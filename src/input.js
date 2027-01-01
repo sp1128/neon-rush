@@ -102,7 +102,8 @@ export class Controls{
       if(game.phase!=='home'||this.drag||e.button!==0)return
       const t=performance.now()
       const map=window.raceScreen.snapshot()
-      this.drag={id:e.pointerId,x:window.raceScreen.point(e,map).x,t,map}
+      const pt=window.raceScreen.point(e,map)
+      this.drag={id:e.pointerId,x:pt.x,y:pt.y,t,map}
       game.garage.velocity=0
       $('home').classList.add('turning')
       try{scrub.setPointerCapture(e.pointerId)}catch{}
@@ -110,7 +111,12 @@ export class Controls{
    scrub.addEventListener('pointermove',e=>{
       let d=this.drag,g=game.garage
       if(!d||d.id!==e.pointerId||!g)return
-      let t=performance.now(),x=window.raceScreen.point(e,d.map).x,dx=x-d.x
+      let t=performance.now(),{x,y}=window.raceScreen.point(e,d.map),dx=x-d.x
+      if(game.studio?.open){
+         game.studio.drag(dx/window.raceScreen.width,(y-d.y)/window.raceScreen.height)
+         d.x=x;d.y=y;d.t=t
+         return
+      }
       let a=dx/window.raceScreen.width*(this.touch?5.22:6.42)
       g.angle+=a;g.velocity=clamp(a*1000/Math.max(4,t-d.t),-5.24,5.24)
       d.x=x;d.t=t
@@ -158,6 +164,14 @@ export class Controls{
       if(['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(k)){
          e.preventDefault()
          if(!e.repeat)g.action(['ArrowLeft','KeyA'].includes(k)?'prev':'next')
+      }else if(g.studio?.open){
+         if(k==='Escape'||k==='KeyC'){e.preventDefault();if(!e.repeat)g.action('dismissStudio')}
+         else if(k==='Equal'||k==='Minus'){e.preventDefault();g.action(k==='Equal'?'zoomIn':'zoomOut')}
+         else if(/^Digit[1-6]$/.test(k)){e.preventDefault();if(!e.repeat)g.action('shot',{dataset:{idx:+k.slice(-1)-1}})}
+         else if((k==='KeyN'||k==='KeyB')&&!e.repeat){e.preventDefault();g.action(k==='KeyN'?'powerTest':'brakeTest')}
+         else if((k==='Space'||k==='Enter')&&e.target.tagName!=='BUTTON')e.preventDefault()
+      }else if(k==='KeyC'&&!e.repeat){
+         e.preventDefault();g.action('studio')
       }else if((k==='Enter'||k==='Space')&&e.target.tagName!=='BUTTON'){
          e.preventDefault();if(!e.repeat)g.action('start')
       }else if(k==='KeyH'&&!e.repeat)g.action('guide')

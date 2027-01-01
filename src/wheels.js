@@ -1,5 +1,6 @@
 import {Geo} from './geo.js'
-import {TAU,lerp} from './util.js'
+import {W,K,C,D,Ti,CF,STEEL,CHROME,ION,PIANO,ALLOY,LASER,bevel,patch,halo,fixing,inset,steps} from './metalwork.js'
+import {TAU,PI,lerp,plus,mix3} from './util.js'
 import {rectUV} from './finish.js'
 const carbon=0x0d101b,gun=0x293244,alloy=0xa7b2c2
 // A positive X axle. The wheel centre sits just inside the painted shoulder.
@@ -34,43 +35,143 @@ export function wheel(type,low=false){
     }
   }
   disc(-.144,.34,carbon,5)
-  ring(.162,.311,.171,.301,alloy,8)
-  ring(.171,.301,.173,.283,0x222733,4)
-  ring(.174,.305,.174,.296,0x2eeeff,12)
-  ring(.174,.282,.174,.277,0x038bb7,6)
-  ring(.173,.283,.076,.282,0x0f1624,3)
-  disc(.069,.286,0x070912,5)
-  disc(.075,.25,0x484d5e,4)
-  ring(.077,.193,.077,.243,0x6c7078,4)
-  disc(.091,.13,0x0d1322,4,18)
+const p=(y,z,x)=>[x,y,z],out=[1,0,0]
+  const sweep=(r,w,depth,c,m,a,l,count=8)=>halo(g,p,r,r,1-w/r,depth,depth,c,m,count,a,l)
+  ring(.16,.319,.169,.312,0x505569,STEEL)
+  ring(.169,.312,.175,.301,Ti,CHROME)
+  ring(.175,.301,.17,.282,0x242936,CF)
+  ring(.171,.283,.176,.276,W,ALLOY)
+  ring(.175,.276,.069,.281,K,CF)
+  disc(.057,.287,0x090c14,5)
+  ring(.067,.259,.077,.249,0x5b6473,STEEL)
+  ring(.077,.249,.077,.13,0x656974,STEEL)
+  disc(.091,.138,C,CF,24)
+  ring(.092,.131,.092,.126,Ti,CHROME,24)
   if(!low){
-    for(let j=0;j<36;j++)for(let z=0;z<2;z++){
-      let a=(j+z*.52)*TAU/36,r=.218+z*.017
-      g.quad(ray(a-.015,r-.004,.078),ray(a+.016,r-.004,.078),ray(a+.016,r+.004,.078),ray(a-.015,r+.004,.078),carbon,0)
+    for(let i=0;i<30;i++){
+       const t=TAU*i/30
+       for(let j=0;j<3;j++){
+          const r=.178+j*.027,a=t+.041*j
+          sweep(r+.006,.011,.078,K,0,a,.048,1)
+       }
+       if(i%3===0)sweep(.154,.014,.079,K,0,t,.115,2)
     }
-    for(let k=0;k<4;k++)ring(.078,.181+k*.018,.078,.183+k*.018,0x444855,3)
+    for(let j=0;j<3;j++){
+       const r=.169+j*.028
+       ring(.078,r,.078,r+.002,0x30333b,CF)
+    }
+    ring(.174,.299,.174,.289,W,ALLOY)
   }
-  const spokes=[5,6,5,7,4,8][type]
-  for(let i=0;i<spokes;i++){
-    let a=i*TAU/spokes
-    if(low){
-      g.quad(ray(a-.34,.045,.132),ray(a+.34,.045,.132),ray(a+.28,.287,.17),ray(a+.08,.287,.17),0x525b6b,4)
-      continue
-    }
-    g.grid(6,1,(u,v)=>ray(a+u*.36,.312+.006*v,.173),0xaafaff,6)
-    for(let s of [-1,1]){
-      let t=[.18,.06,.29,-.18,.43,.08][type]
-      const pt=(theta,r,x)=>ray(a+theta*s+t*(r-.065)*4,r,x)
-      let p=[pt(-.06,.052,.142),pt(.29,.068,.145),pt(.24,.169,.162),pt(.268,.299,.168),pt(.135,.295,.169),pt(.044,.155,.162)]
-      g.extrude(p,[-.028,0,0],[gun,0x778098,gun,0xeaa946,0x98d7ee,0x525d75][type],4,carbon)
-      g.quad(pt(.26,.075,.149),pt(.29,.076,.15),pt(.24,.169,.164),pt(.207,.169,.164),alloy,8)
-      g.quad(pt(.207,.169,.164),pt(.24,.169,.164),pt(.268,.292,.171),pt(.222,.292,.171),alloy,8)
-    }
-    g.rod(ray(a,.052,.14),ray(a,.052,.151),.009,0xa6b1be,8,6)
+  // Ribs taper from a recessed hub to the machined outer lip. Coordinates
+  // are cylindrical to preserve true concentricity at every steering angle.
+  const count=[5,5,9,6,4,7][type]
+  for(let j=0;j<count;j++){
+     const a=TAU*j/count
+     const at=(angle,r,x=.175)=>ray(a+angle,r,x)
+     const band=(arr,c=Ti,m=STEEL,depth=.012)=>{
+        const points=arr.map(([b,r,x])=>at(b,r,x))
+        if(low)return g.fan(points,c,m)
+        return bevel(g,points,out,depth,c,m,.089,0x222a3c,CF)
+     }
+     const line=(path,w,col=Ti,k=CHROME,fade=1)=>inset(g,path.map(([b,r,x])=>at(b,r,x)),out,w,col,k,0,fade)
+     if(type===0){
+        band([[-.413,.051,.138],[.315,.059,.138],[.29,.204,.166],[.351,.301,.174],[.011,.299,.174],[-.04,.165,.16]],0x4b5160)
+        band([[-.352,.069,.152],[-.204,.075,.155],[.128,.295,.184],[.03,.298,.184]],W,ALLOY,.006)
+        if(!low){
+           line([[.143,.071,.162],[.134,.18,.181],[.237,.289,.19]],.009,C,CF,.7)
+           line([[.317,.298,.188],[.279,.215,.182],[.235,.097,.166]],.006,Ti,CHROME,.46)
+        }
+     }else if(type===1){
+        for(let s of [-1,1]){
+           band([[-.112*s,.062,.146],[.309*s,.06,.144],[.187*s,.162,.16],[.445*s,.285,.171],[.294*s,.289,.171],[.025*s,.17,.16]],Ti)
+           if(!low)line([[.283*s,.076,.159],[.152*s,.163,.172],[.394*s,.282,.182]],.005,W,CHROME,.83)
+        }
+        band([[-.209,.103,.154],[0,.222,.171],[.206,.103,.154]],W,ALLOY)
+        if(!low)line([[0,.162,.178],[0,.222,.186]],.007,W,ION,.24)
+     }else if(type===2){
+        const start=steps(low?2:5,u=>at(.107+u*.484,.071+u*.223,.149+.035*u))
+        const end=steps(low?2:5,u=>at(.643+u*.484,.071+u*.223,.15+.031*u))
+        g.strip(start,end,0x30394f,CF)
+        g.strip(start,start.map(o=>plus(o,[-.023,0,0])),D,STEEL)
+        inset(g,start,out,.008,W,ALLOY,.003,.71)
+        band([[.509,.098,.159],[.914,.286,.184],[1.078,.286,.184],[.864,.212,.181]],0xc0c8df,STEEL,.006)
+        if(!low){
+           line([[.505,.179,.172],[.675,.244,.184],[.749,.277,.187]],.005,W,ION,.48)
+           sweep(.267,.022,.194,K,0,a+.785,.14,3)
+        }
+     }else if(type===3){
+        band([[-.325,.061,.136],[.336,.061,.136],[.193,.239,.163],[.257,.274,.164],[-.24,.274,.164],[-.177,.226,.163]],W,ALLOY,.019)
+        band([[-.216,.111,.162],[.218,.111,.162],[.074,.26,.184],[-.07,.261,.184]],K,CF,.004)
+        if(!low){
+           for(let k of [-1,1])line([[.246*k,.118,.16],[.114*k,.228,.182]],.005,0xffdb86,CHROME)
+        }
+     }else if(type===4){
+        const curve=(a0,a1,r1,r2,d)=>steps(low?3:9,u=>at(a0+a1*u*u,lerp(r1,r2,u),.146+d+.029*u))
+        const L=curve(-.371,1.006,.052,.295,0),R=curve(.282,.703,.067,.291,.006)
+        g.strip(L,R,0x9099aa,STEEL)
+        g.strip(L,L.map(o=>plus(o,[-.019,0,0])),C,CF)
+        inset(g,R,out,.008,W,ION,.002,1.17)
+        const third=curve(.384,1.057,.081,.288,.001)
+        inset(g,third,out,.015,D,CF,0,.75)
+        inset(g,third,out,.004,Ti,CHROME,.002,.62)
+        const bridge=R[Math.floor(R.length*.43)]
+        g.tri(bridge,third[0],third[third.length-1],W,ALLOY)
+     }else{
+        band([[-.225,.06,.137],[.121,.055,.136],[.684,.292,.173],[.509,.299,.173]],0x808696,STEEL)
+        band([[.129,.078,.15],[.431,.074,.151],[-.187,.29,.177],[-.364,.289,.177]],0x212639,CF)
+        line([[.403,.079,.166],[.128,.164,.18],[-.185,.286,.192]],.008,W,ALLOY,.71)
+        if(!low)line([[.121,.059,.152],[.681,.283,.187]],.004,Ti,CHROME)
+     }
+     if(!low){
+        sweep(.307,.009,.179,W,ION,a-.043,TAU/count*(type===2?.82:.46),6)
+        const m=a+.577*TAU/count
+        g.rod(ray(m,.053,.158),ray(m,.053,.18),.007,Ti,STEEL,6)
+     }
   }
-  disc(.143,.065,gun,4,16)
-  disc(.153,.039,0x4fffff,12,12)
-  disc(.154,.029,carbon,3,12)
-  if(!low)g.tri([.155,.009,-.02],[.155,.009,.02],[.155,-.015,0],0xefffff,6)
+  if(type===3){
+     ring(.163,.254,.189,.264,0xba844e,STEEL)
+     ring(.189,.264,.189,.303,W,ALLOY)
+     ring(.192,.292,.192,.298,0x293241,CF)
+     if(!low)for(let j=0;j<18;j++){
+       let [x,y,z]=ray(j*TAU/18,.278,.19)
+       fixing(g,(a,b,d)=>[x+d,y+a,z+b],.0102,.004)
+     }
+  }else if(type===2){
+     ring(.183,.269,.193,.289,0x222839,CF)
+     ring(.196,.284,.196,.289,W,ION)
+     disc(.17,.114,0x373f55,STEEL,14)
+     ring(.182,.092,.182,.085,W,ION,20)
+  }else if(low)ring(.18,.305,.18,.292,W,ION)
+  // Recessed centre-lock nut, witness line and hub crest.
+  disc(.167,.079,D,STEEL,16)
+  ring(.167,.079,.183,.069,0x4c576e,STEEL,16)
+  ring(.184,.069,.184,.061,Ti,CHROME,16)
+  disc(.185,.062,K,0,16)
+  patch(g,p,.047,.047,.19,W,ALLOY,6,PI/6)
+  halo(g,p,.046,.046,.79,.191,.197,W,ION,6,PI/6)
+  patch(g,p,.035,.035,.197,C,PIANO,14)
+  if(!low){
+    g.tri([.2,.014,-.023],[.2,.014,.023],[.2,-.02,0],0xedffff,LASER)
+    g.tri([.201,.006,-.009],[.201,.006,.009],[.201,-.006,0],C,CF)
+    g.quad(ray(.012,.039,.201),ray(.124,.039,.201),ray(.121,.072,.201),ray(.02,.072,.201),W,ION)
+  }
+  return g.build()
+}
+
+// Calipers are bolted to the steering knuckle, independent of wheel spin.
+export function caliper(type){
+  const g=new Geo(),p=(y,z,x=.106)=>[x,y,z]
+  const body=[p(-.121,.162),p(-.093,.219),p(-.036,.245),p(.078,.233),p(.13,.184),p(.077,.147),p(-.077,.144)]
+  const col=[0xff3f18,0x1bdeff,0x6f48fa,0xe53820,0x16d9cd,0xfc1b31][type]
+  g.extrude(body,[-.051,0,0],col,STEEL,K)
+  bevel(g,body,[1,0,0],.019,col,STEEL,.082,K,CF)
+  for(let s of [-1,1]){
+     fixing(g,(a,b,d)=>p(s*.08+a,.182+b,d),.012,.128)
+     g.beam(p(s*.053,.151,.126),p(s*.053,.225,.126),.011,.008,D,CF,[1,0,0])
+  }
+  for(let i=0;i<3;i++){
+     const y=-.026+i*.022
+     g.quad(p(y,.175,.131),p(y+.012,.175,.131),p(y+.02,.214,.131),p(y+.009,.214,.131),W,CHROME)
+  }
   return g.build()
 }

@@ -132,6 +132,11 @@ export class Pipeline{
   mirror(scene,cam,floor){
     const r=this.r,v=this.flipCam
     v.copy(cam)
+    // Mirroring the framebuffer vertically also mirrors the principal point.
+    if(cam.view?.enabled){
+       const a=cam.view
+       v.setViewOffset(a.fullWidth,a.fullHeight,a.offsetX,-a.offsetY,a.width,a.height)
+    }
     v.position.y*=-1
     v.rotation.x*=-1
     v.rotation.z*=-1
