@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#060719">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="极夜竞速 NEON RUSH • 六辆赛车、九条赛道。和好友串联多张地图，挑战连续发卡与窄门。">
+<title>极夜竞速 · NEON RUSH 3.0.0</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23090a21'/%3E%3Cpath d='M3 51 24 13h10l5 17 10-17h12L40 51H30l-5-17-10 17Z' fill='%2336f7ff'/%3E%3C/svg%3E">
+<style>/*FONTS*/</style>
+<style id="uprightCSS">/*EMBED*/</style>
+<style id="wideCSS" media="not all">/*WIDE*/</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="screen" aria-label="极夜竞速 3D 赛车"></canvas>
+<main id="home" hidden aria-label="车库"></main>
+<div id="hud" hidden></div>
+<div id="modal" hidden><section id="card" role="dialog" aria-modal="true" tabindex="-1"></section></div>
+<div id="transition"></div>
+<div id="toast" role="status"></div>
+<section id="fileHelp" aria-label="手机打开方法">
+ <div class="open-card">
+  <div class="open-brand"><span class="slash"></span> NEON RUSH</div>
+  <h1>极夜竞速</h1>
+  <p>这里是文件预览，无法运行赛车游戏。<br>在 iPhone 上请用 Safari 打开游戏网址。</p>
+  <ol>
+   <li>将手机和电脑连到同一 Wi-Fi。</li>
+   <li>在电脑解压开玩包，在「手机扫码」文件夹双击「手机扫码开玩.cmd」。</li>
+   <li>打开 iPhone 自带相机，扫描电脑上的二维码，轻点出现的链接。</li>
+  </ol>
+  <small>已有游戏网址？直接复制到 Safari 地址栏。电脑单机可用浏览器打开完整的 HTML 文件，并允许 JavaScript。</small>
+ </div>
+</section>
+<div id="loader" role="status" hidden><div id="brand"><strong class="open-brand">NEON RUSH</strong></div><div class="bar"></div><p id="loadingNote">启动引擎</p></div>
+<div id="error" role="alert" hidden><h2>暂时无法启动赛车</h2><p id="reason">请使用支持 WebGL 的现代浏览器，并开启硬件加速。</p><div class="pair"><button type="button" class="secondary" id="liteRetry">轻量模式</button><button type="button" class="primary" id="retry">重新加载</button></div></div>
+</div>
+<script>/*VIEWPORT*/</script>
+<script>
+(function(){
+  var get=function(id){return document.getElementById(id)};
+  get('fileHelp').hidden=true;
+  get('loader').hidden=false;
+  var timeout,fail=function(){
+    if(get('loader').hidden)return;
+    get('loader').hidden=true;
+    get('error').hidden=false;
+    get('reason').textContent='启动超时。请尝试轻量模式。如果正在预览微信附件，请改用 iPhone 相机扫描电脑上的游戏二维码，在 Safari 中打开。';
+    get('liteRetry').hidden=location.hash==='#lite';
+  };
+  get('retry').onclick=function(){location.reload()};
+  get('liteRetry').onclick=function(){location.hash='lite';location.reload()};
+  window.watchStart=function(ms){clearTimeout(timeout);if(ms)timeout=setTimeout(fail,ms)};
+  window.watchStart(22000);
+}());
+</script>
+<!--MEDIA-->
+<script>/*SCRIPT*/</script>
+</body>
+</html>

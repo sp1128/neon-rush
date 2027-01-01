@@ -1,0 +1,132 @@
+@media (max-width:1050px){
+ .shortcuts{gap:1.07em;font-size:.85em}
+}
+@media (max-width:911px){
+ .shortcuts{display:none}
+}
+@media (min-aspect-ratio:107/100) and (max-aspect-ratio:14/10){
+ .garage-info{width:24vw;font-size:1.18vw}
+ .course-button{width:30vw}
+ .dock{font-size:1.17vw}
+ .title-line{gap:.31em}
+ .select-car .square{--btn:3vw}
+ .spin-hint{bottom:23%}
+ .start{width:25vw}
+ #carName{font-size:3.84em}
+}
+@media (min-aspect-ratio:107/100) and (max-height:584px){
+ :root{--gt:max(3.46vh,env(safe-area-inset-top,0px) + 4px);--gb:max(4.2vh,env(safe-area-inset-bottom,0px) + 4px);--g:max(3.54vw,env(safe-area-inset-left,0px) + 6px);--gr:max(3.54vw,env(safe-area-inset-right,0px) + 6px);--btn:clamp(30px,8.72vh,42px)}
+ .brand{font-size:clamp(17px,4.55vh,23px)}
+ .garage-info{font-size:min(2.87vh,1.65vw);width:min(26.62vw,49.61vh);top:48.2%}
+ .title-line{margin:.42em 0 .34em;gap:.35em}
+ #carName{font-size:3.02em}
+ #carClass{font-size:.9em}
+ .select-car .square{--btn:clamp(27px,7.6vh,40px)}
+ .garage-label{font-size:.97em}
+ #carStats{margin:1.12em 0 1.12em;gap:.48em}
+ .stat{gap:.37em}.stat b{font-size:1.04em}
+ .paint-label{display:none}
+ #swatches{margin-top:1em}
+ .swatch{width:1.55em;height:1.55em}
+ .swatch:after{inset:-.3em;border-width:1.5px}
+ .spin-hint{display:none}
+ .dock{height:14vh;font-size:min(2.87vh,1.66vw)}
+ .course-button{width:min(33vw,54vh);gap:.83em}
+ .course-meta b{font-size:1.32em}
+ .course-meta{gap:.44em}
+ .start{width:min(29.15vw,49.6vh);gap:1em}
+ .start span{font-size:1.86em}
+ .start svg{width:2.47em}
+ .shortcuts{display:none}
+}
+@media (min-aspect-ratio:107/100) and (max-width:654px){
+ .garage-info{font-size:min(2.8vh,1.85vw);width:27.65vw}
+ .select-car .square{--btn:4.26vw}
+ #carName{font-size:2.78em}
+ nav{gap:5px}
+ .course-button{width:36vw}
+ .course-image{width:33%}
+ .course-meta em{display:none}
+ .course-button>.icon{margin-right:.56em}
+ .mark{width:2.17em}
+}
+@media (min-aspect-ratio:107/100) and (max-width:710px){
+ .garage-label{font-size:.91em;gap:.53em;letter-spacing:.035em;white-space:nowrap}
+ .garage-label .count{font-size:1em;word-spacing:0}
+ .garage-label .lite-tag{font-size:.84em;letter-spacing:0}
+}
+@media (min-aspect-ratio:22/10){
+ .garage-info{left:max(7vw,var(--g));width:40.5vh;font-size:min(1.98vh,1.048vw)}
+ .dock{left:max(7vw,var(--g));right:max(7vw,var(--gr))}
+ #home header{left:max(7vw,var(--g));right:max(7vw,var(--gr))}
+ .spin-hint{bottom:17.12%}
+}
+@media (max-aspect-ratio:1069/1000){
+ :root{
+   --g:max(5.4vw,env(safe-area-inset-left,0px) + 7px);
+   --gr:max(5.4vw,env(safe-area-inset-right,0px) + 7px);
+   --gt:max(2.8vh,env(safe-area-inset-top,0px) + 7px);
+   --gb:max(2.97vh,env(safe-area-inset-bottom,0px) + 10px);
+   --btn:clamp(32px,8.7vw,50px)
+ }
+ #home:before{background:linear-gradient(180deg,#03051be0 0%,#0608225e 20%,transparent 32%,transparent 52%,#03061ac2 65%,#040619f5 82%,#030518 100%)}
+ .brand{font-size:clamp(18px,5.1vw,36px);gap:.18em}
+ .brand .mark{width:2.05em;height:1.44em}
+ .brand small{font-size:.31em;letter-spacing:.66em}
+ nav{gap:clamp(4px,1.1vw,10px)}
+ .garage-info{inset:0;transform:none;width:auto;pointer-events:none;font-size:min(3.25vw,1.8vh)}
+ .garage-info button{pointer-events:auto}
+ .garage-label{position:absolute;left:var(--g);right:var(--gr);top:max(10.97vh,calc(var(--gt) + var(--btn) + 1.51vh));font-size:1em;letter-spacing:.06em}
+ .title-line{position:absolute;left:var(--g);right:var(--gr);top:max(13.45vh,calc(var(--gt) + var(--btn) + 4.64vh));margin:0}
+ #carName{font-size:min(10.9vw,5.46vh)}
+ .select-car{gap:2vw}
+ .select-car .square{--btn:clamp(31px,8.95vw,50px)}
+ #carClass{position:absolute;top:max(20.1vh,calc(var(--gt) + var(--btn) + 11.13vh));left:var(--g);font-size:1em;text-shadow:0 1px 4px #090022}
+ #carClass span{color:#ecf1ff}
+ #carStats{position:absolute;left:var(--g);right:var(--gr);bottom:calc(var(--gb) + 31.12vh);margin:0;display:flex;align-items:center;gap:5.13vw}
+ .stat{display:grid;grid-template-columns:auto 1fr auto;gap:.46em;flex:1;font-size:1.03em}
+ .stat .icon{width:1.12em;height:1.12em}
+ .stat .meter{grid-row:2;grid-column:1/-1;margin:0;width:100%;height:.4em}
+ .stat b{width:auto;font-size:1.1em}
+ .paint-label{display:none}
+ #swatches{position:absolute;left:var(--g);right:var(--gr);bottom:calc(var(--gb) + 23.28vh);margin:0;padding:0 .43em}
+ .swatch{width:min(6.96vw,3.64vh);height:min(6.96vw,3.64vh)}
+ .swatch:before{inset:-.63em}
+ .dock{height:19.38vh;display:grid;grid-template-columns:1fr;grid-template-rows:1fr 1.005fr;gap:1.87vh;font-size:min(3.54vw,1.84vh)}
+ .start{width:100%}
+ .start span{font-size:1.8em}
+ .start svg{width:2.66em}
+ .start:before,.start:after{clip-path:polygon(5% 0,100% 0,100% 69%,95% 100%,0 100%,0 31%)}
+ .course-button{width:100%;min-height:0;gap:1.52em}
+ .course-image{width:35%;height:calc(100% - 2px);display:block}
+ .course-image img{min-height:0}
+ .course-meta{gap:.4em}
+ .course-meta b{font-size:1.36em}
+ .course-meta small{font-size:.88em}
+ .course-button>.icon{margin-right:1.25em}
+ .spin-hint{bottom:39%;left:50%;font-size:min(3vw,1.4vh)}
+ .shortcuts{display:none}
+}
+@media (max-aspect-ratio:1069/1000) and (min-aspect-ratio:58/100){
+ .garage-label{top:calc(var(--gt) + var(--btn) + 1.5vh);right:calc(53% - 3vw)}
+ .title-line{top:calc(var(--gt) + var(--btn) + 4.67vh)}
+ #carClass{top:calc(var(--gt) + var(--btn) + 11.33vh)}
+ .spin-hint{display:none}
+ .dock{height:10.18vh;grid-template-columns:1.1fr 1fr;grid-template-rows:100%;gap:2.7vw;font-size:1.86vw}
+ #carStats{bottom:calc(var(--gb) + 25.14vh)}
+ #swatches{bottom:calc(var(--gb) + 15.91vh);margin:0 2.1vw}
+ .swatch{width:4.54vh;height:4.54vh}
+ .course-button{gap:.8em}
+ .course-meta em{display:none}
+ .course-button>.icon{margin-right:.46em}
+}
+@media (max-aspect-ratio:1069/1000) and (max-height:650px){
+ .garage-label{display:none}
+ .title-line{top:calc(var(--gt) + var(--btn) + 2.61vh)}
+ #carClass{top:calc(var(--gt) + var(--btn) + 9vh)}
+ .spin-hint{display:none}
+}
+@media (max-width:365px) and (max-aspect-ratio:1069/1000){
+ :root{--g:4.54vw;--gr:4.54vw;--btn:8.56vw}
+ .brand{font-size:4.93vw}
+}

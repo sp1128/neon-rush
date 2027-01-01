@@ -1,0 +1,21 @@
+{
+  "name": "neon-rush",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "station": "node pack.mjs build/手机扫码",
+    "test": "node test/check.mjs && node test/technique.mjs && node test/rail.mjs && node test/curvecontact.mjs && node test/sprays.mjs && node test/quick.mjs && node test/chain.mjs",
+    "test:drift": "node test/technique.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "6.0.2",
+    "@fontsource/noto-sans-sc": "6.0.2",
+    "@fontsource/oxanium": "6.0.1",
+    "esbuild": "0.25.5",
+    "qrcode": "1.5.4",
+    "three": "0.160.1",
+    "ws": "8.23.4"
+  }
+}

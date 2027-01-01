@@ -1,0 +1,78 @@
+/* Only a copy served by the optional LAN station has the live-play controls. */
+.local-play .join-room{
+ height:78%;padding:.15em 1.68em;gap:.56em;
+ background:linear-gradient(110deg,#171b43ed,#141941e3);color:#dcfbff;
+ border:1px solid #64dfff82;font-weight:800;font-size:1.23em;
+ border-radius:.28em;letter-spacing:.045em;box-shadow:0 0 24px #173dec3b;
+}
+.join-room .icon{color:var(--aqua);width:1.33em;height:1.33em}
+.join-room:hover{background:#18295f;color:var(--aqua)}
+#card.room,#card.scoreboard{width:min(94vw,515px)}
+#card.runningMenu{width:min(94vw,405px)}
+.link-status{display:flex;align-items:center;justify-content:center;gap:1em;color:#d5dff5;padding:3em .1em;font-size:1.08em}
+.link-status .icon{color:var(--aqua);width:1.67em;height:1.67em}
+.waiting{padding-top:1.26em;padding-bottom:1.41em}
+.waiting .mode-note{margin:.97em 0 .08em;line-height:1.68}
+.link-map,.occupants,.team,.driver,.map-arrows{display:flex;align-items:center}
+.link-map{position:relative;isolation:isolate;background:#111737;gap:.89em;min-height:6em;border:1px solid #5065968a;border-radius:.35em;overflow:hidden}
+.link-map img{position:absolute;inset:0;width:48%;height:100%;object-fit:cover;z-index:-1;mask-image:linear-gradient(90deg,black 36%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,black 36%,transparent 100%)}
+.link-map>div:first-of-type{display:flex;flex-direction:column;gap:.29em;margin-left:34%;text-shadow:0 2px 3px #03051c}
+.link-map em{color:var(--aqua);font:800 .77em var(--tech);letter-spacing:.12em}
+.link-map b{font-size:1.32em;font-weight:900;transform:skewX(-8deg)}
+.link-map small{font-size:.87em;color:#dce7ff}
+.map-arrows{margin-left:auto;margin-right:.63em;gap:.32em}
+.map-arrows .secondary{min-width:0;min-height:0;width:2.4em;height:2.64em;padding:0}
+.occupants,.team{justify-content:space-between}
+.occupants{font-size:.99em;margin:1.33em 0 .73em}
+.occupants b{color:var(--aqua);gap:.42em;display:flex;align-items:center}
+.occupants span{color:#d8dcff;font-size:.92em}
+.team{padding:.85em .44em;gap:1em;border-bottom:1px solid #8196dd27}
+.driver{gap:.86em;line-height:1.16}
+.driver em,.team .rank{font:800 1.63em var(--race);transform:skewX(-9deg);color:#abbad5}
+.driver.mine em,.driver.mine b{color:var(--aqua)}
+.which{display:flex;flex-direction:column;gap:.33em}
+.which i{font-size:.76em;font-weight:700;font-style:normal;color:#02172b;background:var(--aqua);margin-left:.83em;padding:.05em .41em;border-radius:.18em;vertical-align:middle}
+.which small{color:#acbcde;font-size:.88em;display:flex;align-items:center;gap:.44em}
+.which small span{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:1px solid #bccdf496}
+.ready{font-weight:700;color:#a0a9c6;font-size:.92em}
+.ready.yes{color:#45f9e8}
+.result-item .driver{margin-right:auto}
+.result-item .driver em{display:none}
+.result-item .rank{color:var(--aqua)}
+.race-total{font:800 1.17em var(--tech);font-family:var(--tech),var(--sans)}
+@media(max-width:430px){
+ .map-arrows .secondary{width:2.21em;height:2.45em}
+ .map-arrows{margin-right:.44em}
+ .link-map>div:first-of-type{margin-left:29%}
+ .link-map small{font-size:.80em}
+ .team{gap:.71em;padding:.75em .19em}
+ .race-total{font-size:1.06em}
+}
+@media(max-aspect-ratio:1069/1000){
+ .dock.local-play{grid-template-columns:1fr 1.63fr;grid-template-rows:1fr 1.005fr;column-gap:2.91vw}
+ .local-play .course-button{grid-column:1/-1}
+ .local-play .join-room{height:94%;width:100%;padding:0;gap:.38em;font-size:1.11em}
+ .local-play .start{gap:.57em}
+ .local-play .start span{font-size:1.46em;margin-left:.18em}
+ .local-play .start svg{width:1.89em}
+}
+@media(max-aspect-ratio:1069/1000) and (min-aspect-ratio:58/100){
+ .dock.local-play{grid-template-columns:1.28fr .72fr 1fr;grid-template-rows:100%;gap:1.83vw}
+ .local-play .course-button{grid-column:auto;font-size:.87em}
+ .local-play .join-room{font-size:1.04em;height:80%}
+ .local-play .start{gap:.36em}
+}
+@media(min-aspect-ratio:107/100) and (max-width:950px){
+ .local-play .join-room{padding:0 1.17em;font-size:1.2em}
+}
+@media(max-height:590px) and (min-aspect-ratio:107/100){
+ .waiting{padding-top:.67em;padding-bottom:.74em}
+ .link-map{min-height:4.82em}
+ .room-laps{min-height:3.16em}
+ .occupants{margin:.69em 0 .27em}
+ .team{padding:.52em .45em}
+ .waiting .mode-note{margin-top:.46em}
+}
+
+#carID{font:700 .88em var(--tech);color:var(--aqua);margin-top:.13em}
+#rivalTags span{position:absolute;left:0;top:0;font:900 1.06em/1 var(--race);background:#151638cf;color:white;padding:.14em .45em;border-bottom:2px solid #ff3b9b;box-shadow:0 0 12px #ff11784a;will-change:transform}
